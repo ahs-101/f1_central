@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Race — F1 Central</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--red:#e10600;--dark:#0f0f0f;--darker:#080808;--card:#1a1a1a;--border:#2a2a2a;--text:#e8e8e8;--muted:#888}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+    nav{position:sticky;top:0;z-index:100;background:rgba(8,8,8,0.96);backdrop-filter:blur(10px);border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:900;text-decoration:none;color:#fff}
+    .nav-logo span{color:var(--red)}
+    .nav-back{color:var(--muted);text-decoration:none;font-size:0.85rem;font-weight:600;display:flex;align-items:center;gap:6px;transition:color 0.2s}
+    .nav-back:hover{color:#fff}
+
+    /* HERO */
+    .hero{position:relative;height:65vh;min-height:380px;display:flex;align-items:flex-end;overflow:hidden;background:#050505}
+    .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.45}
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.97) 0%,rgba(0,0,0,0.15) 60%,transparent 100%)}
+    .hero-content{position:relative;z-index:2;padding:2.5rem 3rem;width:100%;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+    .hero-left{}
+    .hero-round{font-size:0.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:0.4rem}
+    .hero h1{font-size:clamp(2rem,6vw,4.5rem);font-weight:900;line-height:1;letter-spacing:-2px;margin-bottom:0.4rem}
+    .hero-circuit{font-size:1rem;color:var(--muted)}
+    .hero-status{display:inline-block;padding:4px 14px;border-radius:4px;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-top:0.6rem}
+    .status-completed{background:rgba(255,215,0,0.15);color:#ffd700;border:1px solid rgba(255,215,0,0.3)}
+    .status-next{background:rgba(225,6,0,0.2);color:#ff6666;border:1px solid rgba(225,6,0,0.4)}
+    .status-upcoming{background:rgba(255,255,255,0.05);color:#888;border:1px solid #333}
+
+    /* QUICK STATS */
+    .quick-stats{display:flex;gap:1.5rem;flex-wrap:wrap}
+    .qs{text-align:center;background:rgba(0,0,0,0.6);border:1px solid #222;border-radius:8px;padding:0.6rem 1.1rem;min-width:70px}
+    .qs .n{font-size:1.4rem;font-weight:900;line-height:1}
+    .qs .l{font-size:0.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+
+    /* LAYOUT */
+    .page{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+    .back-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:0.6rem 1.4rem;border-radius:6px;font-size:0.85rem;font-weight:700;text-decoration:none;transition:all 0.2s;margin-bottom:2.5rem}
+    .back-btn:hover{border-color:#fff;color:#fff}
+    .back-btn:active{transform:scale(0.97)}
+    h2{font-size:1.35rem;font-weight:900;text-transform:uppercase;letter-spacing:-0.3px;margin-bottom:1.2rem;display:flex;align-items:center;gap:10px}
+    h2::after{content:'';flex:1;height:1px;background:var(--border)}
+    .cols2{display:grid;grid-template-columns:1.2fr 1fr;gap:2.5rem;margin-bottom:3rem}
+    @media(max-width:768px){.cols2{grid-template-columns:1fr}}
+    p{color:#ccc;line-height:1.75;font-size:0.95rem;margin-bottom:1rem}
+
+    /* CIRCUIT MAP */
+    .map-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:1rem;min-height:260px}
+    .map-wrap img{max-width:100%;max-height:320px;object-fit:contain;filter:invert(1) brightness(0.7) sepia(1) hue-rotate(185deg) saturate(3)}
+
+    /* TRACK SPECS */
+    .specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:3rem}
+    @media(max-width:480px){.specs-grid{grid-template-columns:1fr}}
+    .spec-row{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0.9rem 1.1rem;display:flex;justify-content:space-between;align-items:center}
+    .spec-row .spec-lbl{font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+    .spec-row .spec-val{font-size:0.95rem;font-weight:800}
+
+    /* WINNERS TABLE */
+    .winners-table{width:100%;border-collapse:collapse;font-size:0.88rem;margin-bottom:3rem}
+    .winners-table th{text-align:left;padding:0.6rem 1rem;font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border)}
+    .winners-table td{padding:0.65rem 1rem;border-bottom:1px solid rgba(255,255,255,0.04)}
+    .winners-table tr:hover td{background:rgba(255,255,255,0.025)}
+    .year-col{font-weight:900;color:var(--red)}
+    .medal{display:inline-block;width:22px;height:22px;border-radius:50%;font-size:0.7rem;line-height:22px;text-align:center;font-weight:800}
+    .m1{background:#ffd700;color:#000}
+    .m2{background:#c0c0c0;color:#000}
+    .m3{background:#cd7f32;color:#000}
+
+    /* CORNER CARDS */
+    .corner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;margin-bottom:3rem}
+    .corner-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.1rem}
+    .corner-num{font-size:0.65rem;font-weight:700;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+    .corner-name{font-size:0.95rem;font-weight:800;margin-bottom:4px}
+    .corner-desc{font-size:0.78rem;color:#999;line-height:1.5}
+
+    .fade-in{opacity:0;transform:translateY(18px);transition:opacity 0.5s,transform 0.5s}
+    .fade-in.visible{opacity:1;transform:translateY(0)}
+    footer{background:var(--darker);border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:0.78rem;color:#444}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">F1<span>Central</span></a>
+  <a class="nav-back" href="index.html#calendar">← Race Calendar</a>
+</nav>
+
+<div class="hero" id="hero">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-round" id="hero-round"></div>
+      <h1 id="hero-title"></h1>
+      <div class="hero-circuit" id="hero-circuit"></div>
+      <div class="hero-status" id="hero-status"></div>
+    </div>
+    <div class="quick-stats" id="quick-stats"></div>
+  </div>
+</div>
+
+<div class="page">
+  <a class="back-btn" href="index.html#calendar">← All Races</a>
+
+  <div class="cols2 fade-in">
+    <div>
+      <h2>About This Race</h2>
+      <div id="race-about"></div>
+    </div>
+    <div>
+      <h2>Circuit Map</h2>
+      <div class="map-wrap"><img id="circuit-map" src="" alt="Circuit Map"/></div>
+    </div>
+  </div>
+
+  <div class="fade-in">
+    <h2>Track Specifications</h2>
+    <div class="specs-grid" id="specs-grid"></div>
+  </div>
+
+  <div class="fade-in">
+    <h2>Famous Corners</h2>
+    <div class="corner-grid" id="corner-grid"></div>
+  </div>
+
+  <div class="fade-in">
+    <h2>Past Champions at this Circuit</h2>
+    <table class="winners-table">
+      <thead><tr><th>Year</th><th>Winner</th><th>Team</th><th>Notable</th></tr></thead>
+      <tbody id="winners-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>F1Central is a fan site · Not affiliated with Formula 1, FOM, or the FIA</footer>
+
+<script>
+const RACES = {
+  australia: {
+    round:1, name:'Australian Grand Prix', flag:'🇦🇺', country:'Melbourne, Australia',
+    circuit:'Albert Park Circuit', date:'16 Mar 2025', status:'completed', winner:'Charles Leclerc',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Albert_Park_Circuit_2021.svg/960px-Albert_Park_Circuit_2021.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Albert_Park_Circuit_2021.svg/960px-Albert_Park_Circuit_2021.svg.png',
+    qs:[{n:'5.278',l:'km'},{n:'58',l:'Laps'},{n:'16',l:'Corners'},{n:'1996',l:'First F1 GP'}],
+    about:[
+      "The Australian Grand Prix has been the traditional season opener since 1996, when Melbourne's stunning Albert Park circuit replaced Adelaide after 10 years. The temporary circuit winds through a public park around a picturesque lake, creating a unique urban racing environment.",
+      "Albert Park is famous for its fast, flowing nature and the element of surprise — teams arrive with minimal pre-season data, making race strategy unpredictable. New regulations, new car updates, and winter form all combine for an unmissable spectacle.",
+      "The city of Melbourne goes F1 crazy for race week. Fans pack grandstands from dawn, and the Friday practice sessions alone attract over 100,000 spectators — testament to the city's deep love affair with motorsport.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'5.278 km'},
+      {lbl:'Race Distance',val:'306.124 km'},
+      {lbl:'Laps',val:'58'},
+      {lbl:'Corners',val:'16'},
+      {lbl:'DRS Zones',val:'3'},
+      {lbl:'Lap Record',val:'1:20.235 (Leclerc, 2022)'},
+      {lbl:'First GP',val:'1996'},
+      {lbl:'Location',val:'Albert Park, Melbourne'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Turn 1',desc:'A medium-speed right-hander immediately after the start/finish straight. Scene of many opening-lap incidents as drivers jostle for position.'},
+      {num:'Turn 3',name:'Turn 3',desc:'Fast left-hander taken flat in qualifying. One of the most exhilarating sections of the lap — drivers pull 5G through this corner.'},
+      {num:'Turn 9–10',name:'The Chicane',desc:'A tight chicane that heavily rewards smooth driving. One of the main overtaking opportunities, especially under DRS.'},
+      {num:'Turn 13',name:'Turn 13',desc:'A long sweeping right-hander beside the lake. Beautiful to watch, requiring supreme balance and bravery at high speed.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Carlos Sainz',team:'Ferrari',note:'Lights-to-flag pole to win'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Dominant from start'},
+      {year:'2022',winner:'Charles Leclerc',team:'Ferrari',note:'Ferrari\'s perfect opener'},
+      {year:'2019',winner:'Valtteri Bottas',team:'Mercedes',note:'First career win'},
+      {year:'2018',winner:'Sebastian Vettel',team:'Ferrari',note:'Masterful tyre strategy'},
+      {year:'2017',winner:'Sebastian Vettel',team:'Ferrari',note:'Ferrari\'s return to form'},
+      {year:'2016',winner:'Nico Rosberg',team:'Mercedes',note:'Opened championship'},
+    ],
+  },
+
+  china: {
+    round:2, name:'Chinese Grand Prix', flag:'🇨🇳', country:'Shanghai, China',
+    circuit:'Shanghai International Circuit', date:'23 Mar 2025', status:'completed', winner:'Max Verstappen',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Shanghai_International_Racing_Circuit_track_map.svg/960px-Shanghai_International_Racing_Circuit_track_map.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Shanghai_International_Racing_Circuit_track_map.svg/960px-Shanghai_International_Racing_Circuit_track_map.svg.png',
+    qs:[{n:'5.451',l:'km'},{n:'56',l:'Laps'},{n:'16',l:'Corners'},{n:'2004',l:'First F1 GP'}],
+    about:[
+      "The Shanghai International Circuit made its Formula 1 debut in 2004 and has hosted some of the sport's most dramatic races. Designed by renowned circuit architect Hermann Tilke, the track features a unique 'S' shaped sector one that is instantly recognisable from the sky.",
+      "The circuit returned to the calendar in 2024 after a five-year absence due to COVID restrictions, and was also the host of the season's first Sprint race. The enormous back straight allows for wheel-to-wheel racing at over 330 km/h.",
+      "Shanghai has been the scene of Hamilton's very first world championship in 2008 and Vettel's extraordinary pit stop overtake on Alonso in 2013. The circuit rewards both aerodynamic efficiency and outright mechanical grip.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'5.451 km'},
+      {lbl:'Race Distance',val:'305.066 km'},
+      {lbl:'Laps',val:'56'},
+      {lbl:'Corners',val:'16'},
+      {lbl:'DRS Zones',val:'2'},
+      {lbl:'Lap Record',val:'1:32.238 (M. Schumacher, 2004)'},
+      {lbl:'First GP',val:'2004'},
+      {lbl:'Location',val:'Shanghai, China'},
+    ],
+    corners:[
+      {num:'Turn 1–2',name:'The S Curves',desc:'The iconic spiral into the first sector. Cars carry enormous speed through the decreasing-radius entry — one of the most technically demanding sequences on the calendar.'},
+      {num:'Turn 6',name:'Turn 6',desc:'A hairpin at the end of the long back straight. Prime overtaking zone — drivers brake from over 320 km/h into this tight right-hander.'},
+      {num:'Turn 13',name:'The Hairpin',desc:'The slowest corner on the circuit. Crucial for lap time as it feeds onto the main straight — late braking here can be the difference between positions.'},
+      {num:'Turn 14–16',name:'Final Complex',desc:'Three corners leading to the start/finish straight. The compression through Turn 14 is intense, generating over 4G of lateral force.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Sprint weekend victory'},
+      {year:'2019',winner:'Lewis Hamilton',team:'Mercedes',note:'1000th world championship race'},
+      {year:'2018',winner:'Daniel Ricciardo',team:'Red Bull',note:'Won after penalty chaos'},
+      {year:'2017',winner:'Lewis Hamilton',team:'Mercedes',note:'Classic Hamilton tyre strategy'},
+      {year:'2015',winner:'Lewis Hamilton',team:'Mercedes',note:'Dominant pole-to-win'},
+      {year:'2013',winner:'Fernando Alonso',team:'Ferrari',note:'Won from pit lane start'},
+      {year:'2008',winner:'Kimi Räikkönen',team:'Ferrari',note:'Classic pit stop battle'},
+    ],
+  },
+
+  bahrain: {
+    round:3, name:'Bahrain Grand Prix', flag:'🇧🇭', country:'Sakhir, Bahrain',
+    circuit:'Bahrain International Circuit', date:'02 Apr 2025', status:'completed', winner:'Lando Norris',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Bahrain_International_Circuit--Grand_Prix_Layout.svg/960px-Bahrain_International_Circuit--Grand_Prix_Layout.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Bahrain_International_Circuit--Grand_Prix_Layout.svg/960px-Bahrain_International_Circuit--Grand_Prix_Layout.svg.png',
+    qs:[{n:'5.412',l:'km'},{n:'57',l:'Laps'},{n:'15',l:'Corners'},{n:'2004',l:'First F1 GP'}],
+    about:[
+      "The Bahrain International Circuit made history in 2004 as the first Formula 1 venue in the Middle East. Set in the desert on the outskirts of Sakhir, the circuit creates stunning images — especially at sunset and in the full floodlit night races it has hosted.",
+      "Bahrain is a technical circuit that heavily loads the rear tyres. The soft, powdery desert sand that blows onto the track surface creates a low-grip environment that punishes mistakes brutally. Tyre management is the key discipline here.",
+      "The circuit has hosted both the season opener (2010, 2022) and night races under floodlights. The 2020 race saw Romain Grosjean survive a terrifying fireball accident that shocked the world — an incident that ultimately led to major safety improvements across the sport.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'5.412 km'},
+      {lbl:'Race Distance',val:'308.238 km'},
+      {lbl:'Laps',val:'57'},
+      {lbl:'Corners',val:'15'},
+      {lbl:'DRS Zones',val:'3'},
+      {lbl:'Lap Record',val:'1:31.447 (Pedro de la Rosa, 2005)'},
+      {lbl:'First GP',val:'2004'},
+      {lbl:'Location',val:'Sakhir, Kingdom of Bahrain'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Turn 1',desc:'A medium-slow right-hander at the end of the main straight. Three wide braking zones create an outstanding overtaking opportunity every lap.'},
+      {num:'Turn 4',name:'Turn 4',desc:'A tight hairpin that opens slowly. The inside line is the racing line, but drivers can be caught out by dusty off-line surfaces here.'},
+      {num:'Turn 10',name:'Turn 10',desc:'Entry to the twisty second sector. A sweeping left that drivers must get right to maximise speed through turns 11 and 12.'},
+      {num:'Turn 14-15',name:'Final Hairpin',desc:'The last chance to overtake before the chequered flag. Drivers dive down the inside here in a last-gasp lunge under DRS.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Flawless lights-to-flag'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Record-margin win'},
+      {year:'2022',winner:'Charles Leclerc',team:'Ferrari',note:'Ferrari\'s comeback opener'},
+      {year:'2021',winner:'Lewis Hamilton',team:'Mercedes',note:'Final corner controversy'},
+      {year:'2020',winner:'Lewis Hamilton',team:'Mercedes',note:'Grosjean fire incident race'},
+      {year:'2019',winner:'Lewis Hamilton',team:'Mercedes',note:'Strategic masterclass'},
+      {year:'2010',winner:'Fernando Alonso',team:'Ferrari',note:'Season opener, Bahrain 1st'},
+    ],
+  },
+
+  japan: {
+    round:4, name:'Japanese Grand Prix', flag:'🇯🇵', country:'Suzuka, Japan',
+    circuit:'Suzuka International Racing Course', date:'06 Apr 2025', status:'next',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Suzuka_circuit_map--2005.svg/960px-Suzuka_circuit_map--2005.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Suzuka_circuit_map--2005.svg/960px-Suzuka_circuit_map--2005.svg.png',
+    qs:[{n:'5.807',l:'km'},{n:'53',l:'Laps'},{n:'18',l:'Corners'},{n:'1987',l:'First F1 GP'}],
+    about:[
+      "Suzuka is widely regarded by drivers as the greatest racing circuit in the world. Built in 1962 by Honda as a test track, its figure-of-eight layout (unique among F1 circuits) creates a flowing, undulating challenge that rewards car control above all else.",
+      "The circuit is set in the mountains of the Mie Prefecture and is surrounded by a permanent theme park — creating a dreamlike atmosphere unlike anywhere else on the calendar. The orange-clad Honda fans pack every corner of the circuit, making the noise and passion electric.",
+      "Suzuka has been the stage for some of F1's most historic championship deciders — notably Senna vs Prost in 1989 and 1990, and more recently Verstappen's 2022, 2023 and 2024 title victories at this very circuit.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'5.807 km'},
+      {lbl:'Race Distance',val:'307.471 km'},
+      {lbl:'Laps',val:'53'},
+      {lbl:'Corners',val:'18'},
+      {lbl:'DRS Zones',val:'1'},
+      {lbl:'Lap Record',val:'1:30.983 (Lewis Hamilton, 2019)'},
+      {lbl:'First GP',val:'1987'},
+      {lbl:'Location',val:'Suzuka, Mie Prefecture, Japan'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Turn 1',desc:'A fast entry that opens up into a long right-hander. Gets the blood pumping immediately — drivers carry 250+ km/h through here in race trim.'},
+      {num:'Turn 3–7',name:'The Esses',desc:'The most famous sequence in F1. Six corners taken flat-out at over 200 km/h. A single mistake means an enormous shunt — this is where legends are made.'},
+      {num:'Turn 11',name:'Spoon Curve',desc:'A long, sweeping double-apex left-hander that demands extraordinary commitment and trust in the car. The key to a fast final sector.'},
+      {num:'Turn 16-17',name:'130R',desc:'The fastest corner in Formula 1. Taken at over 300 km/h in modern F1 cars — the most terrifying and breathtaking corner on Earth.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Third successive Suzuka title'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Sealed 3rd title with 6 races to go'},
+      {year:'2022',winner:'Max Verstappen',team:'Red Bull',note:'Won 2022 title here'},
+      {year:'2019',winner:'Valtteri Bottas',team:'Mercedes',note:'Lights-to-flag win'},
+      {year:'2018',winner:'Lewis Hamilton',team:'Mercedes',note:'Dominant from front row'},
+      {year:'2017',winner:'Lewis Hamilton',team:'Mercedes',note:'Lights-to-flag pole to win'},
+      {year:'2005',winner:'Kimi Räikkönen',team:'McLaren',note:'One of the greatest drives ever'},
+    ],
+  },
+
+  saudi: {
+    round:5, name:'Saudi Arabian Grand Prix', flag:'🇸🇦', country:'Jeddah, Saudi Arabia',
+    circuit:'Jeddah Corniche Circuit', date:'20 Apr 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Jeddah_Street_Circuit_2021.svg/960px-Jeddah_Street_Circuit_2021.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Jeddah_Street_Circuit_2021.svg/960px-Jeddah_Street_Circuit_2021.svg.png',
+    qs:[{n:'6.174',l:'km'},{n:'50',l:'Laps'},{n:'27',l:'Corners'},{n:'2021',l:'First F1 GP'}],
+    about:[
+      "The Jeddah Corniche Circuit is one of the most unique and controversial circuits on the Formula 1 calendar. Built along the Red Sea waterfront in just eight months, it is the second longest circuit currently used in F1 and the fastest street circuit in the world.",
+      "With 27 corners and very few run-off areas, Jeddah is a driver's nightmare and a purist's dream. Walls line almost every corner, meaning the margin for error is measured in centimetres rather than metres. Every lap feels like a dare.",
+      "The circuit has delivered some of the most controversial and dramatic races in recent memory. The 2021 event saw Hamilton and Verstappen collide twice in a single race, creating one of F1's most replayed moments. Safety car periods frequently bunch the field, creating explosive restarts.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'6.174 km'},
+      {lbl:'Race Distance',val:'308.45 km'},
+      {lbl:'Laps',val:'50'},
+      {lbl:'Corners',val:'27'},
+      {lbl:'DRS Zones',val:'3'},
+      {lbl:'Lap Record',val:'1:30.734 (Lewis Hamilton, 2021)'},
+      {lbl:'First GP',val:'2021'},
+      {lbl:'Location',val:'Jeddah, Saudi Arabia'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Turn 1',desc:'Taken at nearly 290 km/h — among the fastest corner entries anywhere in F1. Wall-lined exit offers zero tolerance for error.'},
+      {num:'Turn 13',name:'Turn 13',desc:'A blind medium-speed left with a wall closing fast on the exit. Forces drivers to trust the setup completely.'},
+      {num:'Turn 22-27',name:'Final Sector',desc:'The fastest section of the lap — a series of high-speed sweepers taken near-flat in qualifying. Can flip strategies when safety cars appear.'},
+      {num:'Turn 27',name:'Final Corner',desc:'Leads onto the long pit straight for DRS activation. Often the site of last-lap lunges for position under braking.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Comfortable win from pole'},
+      {year:'2023',winner:'Sergio Pérez',team:'Red Bull',note:'Near-perfect weekend for Checo'},
+      {year:'2022',winner:'Max Verstappen',team:'Red Bull',note:'Won despite tense battle'},
+      {year:'2021',winner:'Lewis Hamilton',team:'Mercedes',note:'Hamilton/Verstappen collision race'},
+    ],
+  },
+
+  miami: {
+    round:6, name:'Miami Grand Prix', flag:'🇺🇸', country:'Miami, Florida, USA',
+    circuit:'Miami International Autodrome', date:'04 May 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Hard_Rock_Stadium_Circuit_2022.svg/960px-Hard_Rock_Stadium_Circuit_2022.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Hard_Rock_Stadium_Circuit_2022.svg/960px-Hard_Rock_Stadium_Circuit_2022.svg.png',
+    qs:[{n:'5.412',l:'km'},{n:'57',l:'Laps'},{n:'19',l:'Corners'},{n:'2022',l:'First F1 GP'}],
+    about:[
+      "The Miami International Autodrome, built around the Hard Rock Stadium — home of the NFL's Miami Dolphins — became Formula 1's second American race in 2022. From the outset it was clear this was a race designed for entertainment as much as pure sport.",
+      "The circuit winds through stadium car parks and around the arena itself, with sections running under a simulated marina (complete with fake boats). It is the ultimate blend of F1 sport and American showbiz — no other circuit on the calendar looks quite like it.",
+      "Miami delivers unpredictable races thanks to a wide variety of corner speeds, high degradation Tarmac, and a pit lane that rewards aggressive strategy. Lando Norris claimed his maiden Grand Prix victory here in 2024 — an iconic moment for the British driver.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'5.412 km'},
+      {lbl:'Race Distance',val:'308.326 km'},
+      {lbl:'Laps',val:'57'},
+      {lbl:'Corners',val:'19'},
+      {lbl:'DRS Zones',val:'3'},
+      {lbl:'Lap Record',val:'1:29.708 (Verstappen, 2023)'},
+      {lbl:'First GP',val:'2022'},
+      {lbl:'Location',val:'Hard Rock Stadium, Miami Gardens'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Turn 1',desc:'The first braking zone after the long main straight. Overtaking is possible but risky — wall on the exit catches drivers who run too wide.'},
+      {num:'Turn 11',name:'Turn 11',desc:'A tight hairpin that forms the central overtaking point of the lap. DRS-assisted straight leads directly into this corner.'},
+      {num:'Turn 14-17',name:'The Bends',desc:'Fast sweeping corners taken near flat in modern F1 cars. Generates enormous lateral loads on the tyres.'},
+      {num:'Turn 19',name:'Final Corner',desc:'Slow last corner feeding onto the long straight. Traction out of here is critical for a fast speed trap and DRS activation.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Lando Norris',team:'McLaren',note:'Norris\'s maiden GP victory'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Dominant lights-to-flag'},
+      {year:'2022',winner:'Max Verstappen',team:'Red Bull',note:'Inaugural Miami GP winner'},
+    ],
+  },
+
+  imola: {
+    round:7, name:'Emilia Romagna Grand Prix', flag:'🇮🇹', country:'Imola, Italy',
+    circuit:'Autodromo Enzo e Dino Ferrari', date:'18 May 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Imola_2009.svg/960px-Imola_2009.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Imola_2009.svg/960px-Imola_2009.svg.png',
+    qs:[{n:'4.909',l:'km'},{n:'63',l:'Laps'},{n:'22',l:'Corners'},{n:'1980',l:'First F1 GP'}],
+    about:[
+      "Imola is a cathedral of Formula 1, a circuit draped in history and soaked in the sport's triumphs and tragedies. Named after Enzo Ferrari himself, the circuit sits in the rolling hills of northern Italy and has been hosting grand prix racing since 1980.",
+      "The 1994 San Marino Grand Prix cast a long shadow over the circuit. Roland Ratzenberger and Ayrton Senna both lost their lives during that race weekend — a tragedy that forced sweeping safety changes across motorsport and created the chicanes that now define Imola's first sector.",
+      "When Imola returned to the F1 calendar in 2020 after a 14-year absence, it was met with universal acclaim. The narrow, unforgiving layout, the passionate Italian fans, and the circuit's raw character make it one of the most loved venues on the calendar.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'4.909 km'},
+      {lbl:'Race Distance',val:'309.049 km'},
+      {lbl:'Laps',val:'63'},
+      {lbl:'Corners',val:'22'},
+      {lbl:'DRS Zones',val:'1'},
+      {lbl:'Lap Record',val:'1:15.484 (Verstappen, 2022)'},
+      {lbl:'First GP',val:'1980'},
+      {lbl:'Location',val:'Imola, Emilia-Romagna, Italy'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Tamburello',desc:'The infamous flat-out left-hander where Ayrton Senna lost his life in 1994. Now a chicane. Still carries enormous emotional weight for every driver who races past.'},
+      {num:'Turn 5',name:'Acque Minerali',desc:'A picturesque chicane nestled in a valley of trees. One of the most beautiful corners in motorsport — and one of the most demanding technically.'},
+      {num:'Turn 9',name:'Piratella',desc:'A high-speed, blind left-hander taken uphill. Cars lift over the crest, momentarily losing grip — one of the bravest corners on the F1 calendar.'},
+      {num:'Turn 17',name:'Rivazza',desc:'Two fast left-handers at the end of the lap\'s fastest straight. Crucial for lap time — getting Rivazza wrong costs a full tenth of a second.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Dominant win in wet/dry race'},
+      {year:'2022',winner:'Max Verstappen',team:'Red Bull',note:'Won after Leclerc DNF'},
+      {year:'2021',winner:'Max Verstappen',team:'Red Bull',note:'Beat Hamilton in strategic battle'},
+      {year:'2020',winner:'Lewis Hamilton',team:'Mercedes',note:'Imola\'s return to F1 race'},
+      {year:'2003',winner:'Michael Schumacher',team:'Ferrari',note:'Emotional tifosi victory'},
+      {year:'1994',winner:'Michael Schumacher',team:'Benetton',note:'Dark weekend — Senna tragedy'},
+    ],
+  },
+
+  monaco: {
+    round:8, name:'Monaco Grand Prix', flag:'🇲🇨', country:'Monte Carlo, Monaco',
+    circuit:'Circuit de Monaco', date:'25 May 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Monte_Carlo_Formula_1_track_map.svg/960px-Monte_Carlo_Formula_1_track_map.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Monte_Carlo_Formula_1_track_map.svg/960px-Monte_Carlo_Formula_1_track_map.svg.png',
+    qs:[{n:'3.337',l:'km'},{n:'78',l:'Laps'},{n:'19',l:'Corners'},{n:'1950',l:'First F1 GP'}],
+    about:[
+      "Monaco is the jewel in Formula 1's crown — a street circuit wound through the narrow, impossibly glamorous streets of the tiny principality on the French Riviera. It has been part of the World Championship since the very first season in 1950.",
+      "The circuit is notoriously difficult to overtake on, meaning qualifying is everything. The saying goes: 'To finish first, first you must finish.' Strategy, concentration over 78 laps, and sheer nerve are what Monaco demands. One wall-touch ends your race.",
+      "Monaco is as much a social event as a sporting one. Superyachts crowd the harbour, celebrities watch from balconies and the Casino Square, while the rich and famous mingle in an atmosphere of unmatched decadence. No other race weekend on Earth comes close.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'3.337 km'},
+      {lbl:'Race Distance',val:'260.286 km'},
+      {lbl:'Laps',val:'78'},
+      {lbl:'Corners',val:'19'},
+      {lbl:'DRS Zones',val:'1'},
+      {lbl:'Lap Record',val:'1:12.909 (Leclerc, 2024)'},
+      {lbl:'First GP',val:'1950'},
+      {lbl:'Location',val:'Monte Carlo, Monaco'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Sainte Devote',desc:'The first corner — a tight right-hander where most opening-lap incidents occur. A favourite spot for brave lunges from the second row.'},
+      {num:'Turn 6',name:'Massenet–Casino',desc:'A flat-out kink through the Casino Square. The scenery of Casino de Monte-Carlo makes this the most photogenic moment of any F1 lap.'},
+      {num:'Turn 10',name:'The Hairpin',desc:'The slowest corner in Formula 1 — just 47 km/h. Buses have been known to manage it. Yet somehow F1 cars make it look like surgery.'},
+      {num:'Turn 15',name:'Swimming Pool',desc:'Two fast chicanes beside the harbour. Cars bounce over the kerbs at 250+ km/h as waves crash below — the most visceral section of any Monaco lap.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Charles Leclerc',team:'Ferrari',note:'Maiden Monaco win for the Monégasque'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Verstappen\'s first Monaco triumph'},
+      {year:'2022',winner:'Sergio Pérez',team:'Red Bull',note:'Won after Leclerc strategy error'},
+      {year:'2021',winner:'Max Verstappen',team:'Red Bull',note:'First Monaco win for Verstappen'},
+      {year:'2019',winner:'Lewis Hamilton',team:'Mercedes',note:'Hamilton\'s 3rd Monaco win'},
+      {year:'2018',winner:'Daniel Ricciardo',team:'Red Bull',note:'Drove with broken MGU-K all race'},
+      {year:'2005',winner:'Kimi Räikkönen',team:'McLaren',note:'Classic rain-soaked masterpiece'},
+    ],
+  },
+
+  spain: {
+    round:9, name:'Spanish Grand Prix', flag:'🇪🇸', country:'Barcelona, Spain',
+    circuit:'Circuit de Barcelona-Catalunya', date:'01 Jun 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Circuit_de_Catalunya_moto_2021.svg/960px-Circuit_de_Catalunya_moto_2021.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Circuit_de_Catalunya_moto_2021.svg/960px-Circuit_de_Catalunya_moto_2021.svg.png',
+    qs:[{n:'4.657',l:'km'},{n:'66',l:'Laps'},{n:'14',l:'Corners'},{n:'1991',l:'First F1 GP'}],
+    about:[
+      "The Circuit de Barcelona-Catalunya has been a fixture on the F1 calendar since 1991 and is widely regarded as the best test of a car's overall performance. Teams use the circuit for pre-season testing, meaning there are few secrets here.",
+      "Because every team tests here extensively, setup compromises are minimal and the racing tends to showcase pure car performance rather than circuit knowledge. This makes the Spanish GP one of the best indicators of the true order in any given season.",
+      "Despite concerns over processional racing, the circuit has hosted some spectacular battles. Fernando Alonso's wheel-to-wheel fighting with Michael Schumacher in 2005 and 2006 on home turf created some of the most memorable footage in F1 history.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'4.657 km'},
+      {lbl:'Race Distance',val:'307.236 km'},
+      {lbl:'Laps',val:'66'},
+      {lbl:'Corners',val:'14'},
+      {lbl:'DRS Zones',val:'2'},
+      {lbl:'Lap Record',val:'1:16.330 (Max Verstappen, 2023)'},
+      {lbl:'First GP',val:'1991'},
+      {lbl:'Location',val:'Montmeló, Barcelona, Spain'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Elf',desc:'A medium-speed right that leads into a sweeping left — overtaking is possible here under heavy braking. Scene of many championship-defining first laps.'},
+      {num:'Turn 3',name:'Renault',desc:'The fastest corner on the circuit, taken near-flat at around 230 km/h. The slightest oversteer here brings the barrier very close.'},
+      {num:'Turn 9',name:'La Caixa',desc:'A tight slow hairpin — the main overtaking point at Barcelona. DRS down the preceding straight enables brave moves into this corner.'},
+      {num:'Turn 13',name:'Final Chicane',desc:'A final chicane that tests braking stability. Often the site of last-lap drama when drivers run wide chasing a position.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Managed Norris charge expertly'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Dominant display'},
+      {year:'2022',winner:'Max Verstappen',team:'Red Bull',note:'Won after Leclerc retirement'},
+      {year:'2021',winner:'Lewis Hamilton',team:'Mercedes',note:'Brilliant comeback from P3'},
+      {year:'2019',winner:'Lewis Hamilton',team:'Mercedes',note:'Six consecutive Barcelona wins'},
+      {year:'2016',winner:'Nico Rosberg',team:'Mercedes',note:'Hamilton/Rosberg first lap collision'},
+      {year:'2006',winner:'Fernando Alonso',team:'Renault',note:'Alonso vs Schumacher at home'},
+    ],
+  },
+
+  canada: {
+    round:10, name:'Canadian Grand Prix', flag:'🇨🇦', country:'Montréal, Canada',
+    circuit:'Circuit Gilles Villeneuve', date:'15 Jun 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/%C3%8Ele_Notre-Dame_%28Circuit_Gilles_Villeneuve%29.svg/960px-%C3%8Ele_Notre-Dame_%28Circuit_Gilles_Villeneuve%29.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/%C3%8Ele_Notre-Dame_%28Circuit_Gilles_Villeneuve%29.svg/960px-%C3%8Ele_Notre-Dame_%28Circuit_Gilles_Villeneuve%29.svg.png',
+    qs:[{n:'4.361',l:'km'},{n:'70',l:'Laps'},{n:'14',l:'Corners'},{n:'1978',l:'First F1 GP'}],
+    about:[
+      "Named in honour of the beloved Canadian racing hero Gilles Villeneuve, the Circuit Gilles Villeneuve on Île Notre-Dame is one of the most popular races on the F1 calendar. Built on an island in the St. Lawrence River, it has a raw, industrial character that drivers love.",
+      "The circuit is renowned for producing safety car periods, unexpected results, and dramatic finishes. The 'Wall of Champions' — the concrete barrier at the final chicane exit — has claimed world champions including Schumacher, Hill, Villeneuve Jr., and Alonso.",
+      "Canada is where power units earn their money. Long straights and stop-go corners load the brakes and engine simultaneously, and the cool northern air allows engines to breathe freely. Overtaking is easier here than almost anywhere else on the calendar.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'4.361 km'},
+      {lbl:'Race Distance',val:'305.270 km'},
+      {lbl:'Laps',val:'70'},
+      {lbl:'Corners',val:'14'},
+      {lbl:'DRS Zones',val:'2'},
+      {lbl:'Lap Record',val:'1:13.078 (Valtteri Bottas, 2019)'},
+      {lbl:'First GP',val:'1978'},
+      {lbl:'Location',val:'Île Notre-Dame, Montréal, Canada'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Turn 1',desc:'A right-hander followed immediately by a tight left under heavy braking. Cars slipstream down the long start straight and dive for position here.'},
+      {num:'Turn 6',name:'Senna\'s Esses',desc:'Named after the champion who dominated here in the 1990s. A flowing S-curve that tests mid-speed balance.'},
+      {num:'Turn 8-9',name:'Épingle (Hairpin)',desc:'The slowest point on the circuit. A tight hairpin taken at just 60 km/h. The best overtaking spot after DRS activation on the preceding straight.'},
+      {num:'Turn 13-14',name:'Wall of Champions',desc:'The infamous final chicane. Concrete walls on both sides leave no room for error. Where championships have been lost.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Max Verstappen',team:'Red Bull',note:'Classic Montreal win from front'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Five-stop strategy master class'},
+      {year:'2022',winner:'Max Verstappen',team:'Red Bull',note:'Won after Hamilton strategy call'},
+      {year:'2019',winner:'Lewis Hamilton',team:'Mercedes',note:'Vettel 5s penalty handed win to Hamilton'},
+      {year:'2018',winner:'Sebastian Vettel',team:'Ferrari',note:'Dominated in the rain'},
+      {year:'2011',winner:'Jenson Button',team:'McLaren',note:'Comeback from last to win'},
+      {year:'2007',winner:'Lewis Hamilton',team:'McLaren',note:'Hamilton\'s first career GP win'},
+    ],
+  },
+
+  austria: {
+    round:11, name:'Austrian Grand Prix', flag:'🇦🇹', country:'Spielberg, Austria',
+    circuit:'Red Bull Ring', date:'29 Jun 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Spielberg_bare_map_numbers_contextless_2021_corner_names.svg/960px-Spielberg_bare_map_numbers_contextless_2021_corner_names.svg.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Spielberg_bare_map_numbers_contextless_2021_corner_names.svg/960px-Spielberg_bare_map_numbers_contextless_2021_corner_names.svg.png',
+    qs:[{n:'4.318',l:'km'},{n:'71',l:'Laps'},{n:'10',l:'Corners'},{n:'1970',l:'First F1 GP'}],
+    about:[
+      "The Red Bull Ring, set in the stunning Styrian hills of central Austria, is one of F1's most beautiful circuits and one of its shortest laps. Originally built as the Österreichring in 1969, the circuit underwent extensive renovation at the hands of Red Bull and returned to the calendar in 2014.",
+      "The circuit's high altitude, sweeping hillside layout, and limited run-off areas make it technically demanding despite its short length. Cars carry enormous speed through the uphill sweeps, and the thin alpine air works differently on aerodynamic packages.",
+      "The Austrian GP has hosted some spectacular title battles, most notably the Hamilton vs Verstappen era. In 2021, the two collided on the final lap with Verstappen overtaking Hamilton and the pair making contact — an incident that symbolised the intensity of their rivalry.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'4.318 km'},
+      {lbl:'Race Distance',val:'306.452 km'},
+      {lbl:'Laps',val:'71'},
+      {lbl:'Corners',val:'10'},
+      {lbl:'DRS Zones',val:'2'},
+      {lbl:'Lap Record',val:'1:05.619 (Carlos Sainz, 2020)'},
+      {lbl:'First GP',val:'1970'},
+      {lbl:'Location',val:'Spielberg, Styria, Austria'},
+    ],
+    corners:[
+      {num:'Turn 1',name:'Castrol',desc:'The opening corner — a downhill right-hander requiring maximum braking. One of the most aggressive braking zones on the calendar.'},
+      {num:'Turn 3',name:'Remus',desc:'A sweeping right-hander taken at high speed uphill. Cars run very close to the kerbs — touching them at speed can launch a car airborne.'},
+      {num:'Turn 4',name:'Schlossgold',desc:'Tightest corner on the lap. Entry to the back section of the circuit, demanding precise rotation from the rear end.'},
+      {num:'Turn 9-10',name:'Rindt/Jochen Rindt',desc:'Named after Austria\'s only World Champion, who died in 1970. A flat-out kink that feeds into the final chicane — requires total commitment.'},
+    ],
+    winners:[
+      {year:'2024',winner:'George Russell',team:'Mercedes',note:'Dominant win after sprint'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Won both Sprint and main race'},
+      {year:'2022',winner:'Charles Leclerc',team:'Ferrari',note:'Beautiful lights-to-flag drive'},
+      {year:'2021',winner:'Max Verstappen',team:'Red Bull',note:'Final-lap Hamilton collision'},
+      {year:'2020',winner:'Valtteri Bottas',team:'Mercedes',note:'Double Austrian weekend'},
+      {year:'2019',winner:'Max Verstappen',team:'Red Bull',note:'Leclerc collision late in race'},
+      {year:'2016',winner:'Lewis Hamilton',team:'Mercedes',note:'Won after Rosberg collision'},
+    ],
+  },
+
+  britain: {
+    round:12, name:'British Grand Prix', flag:'🇬🇧', country:'Silverstone, United Kingdom',
+    circuit:'Silverstone Circuit', date:'06 Jul 2025', status:'upcoming',
+    heroImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Silverstone_Circuit_2020.png/960px-Silverstone_Circuit_2020.png',
+    mapImg:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Silverstone_Circuit_2020.png/960px-Silverstone_Circuit_2020.png',
+    qs:[{n:'5.891',l:'km'},{n:'52',l:'Laps'},{n:'18',l:'Corners'},{n:'1950',l:'First F1 GP'}],
+    about:[
+      "Silverstone hosted the very first World Championship Grand Prix in 1950 and has been the home of British motorsport ever since. Built on a former World War II airfield in Northamptonshire, the circuit retains a unique character — wide, fast, and unforgiving in the wind and rain.",
+      "Silverstone is renowned for producing spectacular racing. The high-speed corners — Maggotts, Becketts, and Chapel — test cars to their absolute aerodynamic limit. The wing-tunnel-like sequence through these corners is simply the most demanding stretch of tarmac in Formula 1.",
+      "The British crowds are some of the most passionate and knowledgeable in F1. Over 150,000 fans flood the circuit on race day, supporting their home heroes with infectious energy. Hamilton's six wins here have created some of the most emotionally charged moments in modern F1.",
+    ],
+    specs:[
+      {lbl:'Circuit Length',val:'5.891 km'},
+      {lbl:'Race Distance',val:'306.198 km'},
+      {lbl:'Laps',val:'52'},
+      {lbl:'Corners',val:'18'},
+      {lbl:'DRS Zones',val:'2'},
+      {lbl:'Lap Record',val:'1:27.097 (Hamilton, 2020)'},
+      {lbl:'First GP',val:'1950'},
+      {lbl:'Location',val:'Northamptonshire, England'},
+    ],
+    corners:[
+      {num:'Turn 6',name:'Copse',desc:'A terrifyingly fast right-hander taken completely flat at over 280 km/h. In 2021, Hamilton and Verstappen collided here — Verstappen hit the barrier at 51G.'},
+      {num:'Turn 9-10',name:'Maggotts-Becketts',desc:'The crown jewel of F1 corner sequences. A series of fast left-right flicks at over 260 km/h where cars move sideways six times in under three seconds.'},
+      {num:'Turn 13',name:'Stowe',desc:'A long, fast right-hander that loads the right-front tyre massively. One of the defining challenges of the Silverstone lap.'},
+      {num:'Turn 16',name:'Club',desc:'The final corner — a long right-hander that demands maximum traction for the short run to the start/finish line.'},
+    ],
+    winners:[
+      {year:'2024',winner:'Lewis Hamilton',team:'Mercedes',note:'Emotional final British GP victory'},
+      {year:'2023',winner:'Max Verstappen',team:'Red Bull',note:'Verstappen\'s first Silverstone win'},
+      {year:'2022',winner:'Carlos Sainz',team:'Ferrari',note:'Sainz\'s maiden Grand Prix victory'},
+      {year:'2021',winner:'Lewis Hamilton',team:'Mercedes',note:'Won after Verstappen 51G crash'},
+      {year:'2020',winner:'Lewis Hamilton',team:'Mercedes',note:'Won on puncture, last lap'},
+      {year:'2019',winner:'Lewis Hamilton',team:'Mercedes',note:'Five Silverstone wins for Hamilton'},
+      {year:'2008',winner:'Lewis Hamilton',team:'McLaren',note:'Won in rain by 68 seconds'},
+    ],
+  },
+};
+
+function render() {
+  const id = new URLSearchParams(location.search).get('id') || 'japan';
+  const r = RACES[id];
+  if (!r) { document.body.innerHTML = '<div style="padding:4rem;text-align:center;color:#888">Race not found. <a href="index.html" style="color:#e10600">Go back</a></div>'; return; }
+
+  document.title = r.name + ' — F1 Central';
+  document.getElementById('hero-bg').style.backgroundImage = `url('${r.heroImg}')`;
+  document.getElementById('hero-round').textContent = `Round ${r.round} · ${r.date}`;
+  document.getElementById('hero-title').textContent = r.flag + ' ' + r.name;
+  document.getElementById('hero-circuit').textContent = '📍 ' + r.circuit + ', ' + r.country;
+
+  const statusEl = document.getElementById('hero-status');
+  if (r.status === 'completed') { statusEl.className = 'hero-status status-completed'; statusEl.textContent = '✅ Race Completed — Winner: ' + r.winner; }
+  else if (r.status === 'next') { statusEl.className = 'hero-status status-next'; statusEl.textContent = '🔴 NEXT RACE — Coming Up!'; }
+  else { statusEl.className = 'hero-status status-upcoming'; statusEl.textContent = '🗓 Upcoming'; }
+
+  document.getElementById('quick-stats').innerHTML = r.qs.map(q =>
+    `<div class="qs"><div class="n">${q.n}</div><div class="l">${q.l}</div></div>`
+  ).join('');
+
+  document.getElementById('circuit-map').src = r.mapImg;
+  document.getElementById('race-about').innerHTML = r.about.map(p => `<p>${p}</p>`).join('');
+
+  document.getElementById('specs-grid').innerHTML = r.specs.map(s =>
+    `<div class="spec-row"><span class="spec-lbl">${s.lbl}</span><span class="spec-val">${s.val}</span></div>`
+  ).join('');
+
+  document.getElementById('corner-grid').innerHTML = r.corners.map(c =>
+    `<div class="corner-card"><div class="corner-num">${c.num}</div><div class="corner-name">${c.name}</div><div class="corner-desc">${c.desc}</div></div>`
+  ).join('');
+
+  document.getElementById('winners-body').innerHTML = r.winners.map((w, i) =>
+    `<tr>
+      <td class="year-col">${w.year}</td>
+      <td><span class="medal ${i===0?'m1':i===1?'m2':i===2?'m3':''}">${i+1}</span> ${w.winner}</td>
+      <td>${w.team}</td>
+      <td style="color:#888;font-size:0.82rem">${w.note}</td>
+    </tr>`
+  ).join('');
+}
+
+render();
+
+const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

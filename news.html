@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>News — F1 Central</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--red:#e10600;--dark:#0f0f0f;--darker:#080808;--card:#1a1a1a;--border:#2a2a2a;--text:#e8e8e8;--muted:#888}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+    nav{position:sticky;top:0;z-index:100;background:rgba(8,8,8,0.96);backdrop-filter:blur(10px);border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:900;text-decoration:none;color:#fff}
+    .nav-logo span{color:var(--red)}
+    .nav-back{color:var(--muted);text-decoration:none;font-size:0.85rem;font-weight:600;transition:color 0.2s}
+    .nav-back:hover{color:#fff}
+
+    .hero{position:relative;height:60vh;min-height:360px;display:flex;align-items:flex-end;overflow:hidden;background:#050505}
+    .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.5}
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.97) 0%,rgba(0,0,0,0.1) 60%,transparent 100%)}
+    .hero-content{position:relative;z-index:2;padding:2.5rem 3rem;width:100%}
+    .hero-tag{display:inline-block;background:var(--red);color:#fff;font-size:0.68rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 12px;border-radius:3px;margin-bottom:0.8rem}
+    .hero h1{font-size:clamp(1.8rem,5vw,3.5rem);font-weight:900;line-height:1.1;letter-spacing:-1px;max-width:800px;margin-bottom:0.6rem}
+    .hero-meta{font-size:0.82rem;color:var(--muted)}
+
+    .page{max-width:820px;margin:0 auto;padding:3rem 2rem}
+    .back-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:0.6rem 1.4rem;border-radius:6px;font-size:0.85rem;font-weight:700;text-decoration:none;transition:all 0.2s;margin-bottom:2.5rem}
+    .back-btn:hover{border-color:#fff;color:#fff}
+    .back-btn:active{transform:scale(0.97)}
+
+    .article-body p{color:#ccc;line-height:1.85;font-size:1rem;margin-bottom:1.4rem}
+    .article-body h3{font-size:1.2rem;font-weight:900;margin:2rem 0 0.8rem;color:#fff}
+    .article-body .pull-quote{border-left:3px solid var(--red);padding:1rem 1.5rem;margin:2rem 0;background:rgba(225,6,0,0.05);border-radius:0 6px 6px 0}
+    .article-body .pull-quote p{font-size:1.05rem;font-style:italic;color:#ddd;margin:0}
+    .article-body .pull-quote cite{display:block;margin-top:0.5rem;font-size:0.78rem;color:var(--muted);font-style:normal}
+
+    .article-img{width:100%;border-radius:10px;margin:2rem 0;object-fit:cover;max-height:400px;background:#111;display:block}
+
+    .fact-box{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:1.2rem 1.5rem;margin:2rem 0}
+    .fact-box h4{font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--red);margin-bottom:0.7rem;font-weight:800}
+    .fact-box ul{list-style:none;display:flex;flex-direction:column;gap:0.4rem}
+    .fact-box li{font-size:0.88rem;color:#ccc;padding-left:1.2rem;position:relative}
+    .fact-box li::before{content:'▸';position:absolute;left:0;color:var(--red)}
+
+    .related{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border)}
+    .related h3{font-size:1rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1.2rem;color:var(--muted)}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+    .related-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-decoration:none;color:inherit;display:block;transition:border-color 0.2s,transform 0.15s}
+    .related-card:hover{border-color:#444;transform:translateY(-2px)}
+    .related-card:active{transform:scale(0.98)}
+    .related-card .rc-tag{font-size:0.62rem;color:var(--red);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:4px}
+    .related-card h4{font-size:0.88rem;font-weight:700;line-height:1.3;color:#e8e8e8}
+
+    .fade-in{opacity:0;transform:translateY(18px);transition:opacity 0.5s,transform 0.5s}
+    .fade-in.visible{opacity:1;transform:translateY(0)}
+    footer{background:var(--darker);border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:0.78rem;color:#444}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">F1<span>Central</span></a>
+  <a class="nav-back" href="index.html#news">← Back to News</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag" id="hero-tag"></div>
+    <h1 id="hero-title"></h1>
+    <div class="hero-meta" id="hero-meta"></div>
+  </div>
+</div>
+
+<div class="page fade-in">
+  <a class="back-btn" href="index.html#news">← All News</a>
+  <div class="article-body" id="article-body"></div>
+  <div class="related" id="related-section">
+    <h3>More Stories</h3>
+    <div class="related-grid" id="related-grid"></div>
+  </div>
+</div>
+
+<footer>F1Central is a fan site · Not affiliated with Formula 1, FOM, or the FIA</footer>
+
+<script>
+const ARTICLES = {
+  'bahrain-report': {
+    tag: 'Race Report',
+    title: 'Norris Clinches Dominant Victory in Bahrain — Championship Battle Heats Up',
+    meta: '25 March 2025 · By F1 Central Staff · 4 min read',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3805_by_Stepro.jpg/960px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3805_by_Stepro.jpg',
+    body: `
+      <p>Lando Norris delivered a masterclass performance in the 2025 Bahrain Grand Prix, leading every single lap from pole position to claim his third victory of the young season. The McLaren driver was simply untouchable on Sunday evening, crossing the line 4.3 seconds ahead of Max Verstappen's Red Bull.</p>
+
+      <h3>A Perfect Weekend for McLaren</h3>
+      <p>The papaya-orange MCL39 showed blistering pace throughout the Bahrain weekend. Norris set pole by nearly four tenths of a second in qualifying, a margin that left rivals shaking their heads. From lights-out, he immediately pulled clear, managing his tyres with an intelligence that belied his 25 years.</p>
+      <p>"This car is in a different place to where we were twelve months ago," Norris said over team radio as he crossed the line. "Every single person at the factory deserves this."</p>
+
+      <div class="pull-quote">
+        <p>"We've worked for this moment for a long time. I couldn't be prouder of what we've built."</p>
+        <cite>— Lando Norris, post-race press conference</cite>
+      </div>
+
+      <h3>Verstappen Fights Back</h3>
+      <p>Max Verstappen, starting from second, gave chase but found the McLaren's pace advantage too great to overcome on strategy alone. The Dutchman pitted a lap earlier than Norris in an attempt to undercut, but the gap going into the stops was simply too large. Verstappen finished second, maintaining his championship lead of 23 points.</p>
+      <p>"We maximised what we had today," said Verstappen, who remains focused on the bigger picture. "The championship is long. Our car is quick. We'll come back stronger in Japan."</p>
+
+      <div class="fact-box">
+        <h4>Bahrain GP — Race Result</h4>
+        <ul>
+          <li>🥇 P1 — Lando Norris (McLaren) — 1:27:44.323</li>
+          <li>🥈 P2 — Max Verstappen (Red Bull) — +4.302s</li>
+          <li>🥉 P3 — Charles Leclerc (Ferrari) — +11.884s</li>
+          <li>P4 — George Russell (Mercedes) — +18.241s</li>
+          <li>Fastest Lap — Oscar Piastri — 1:32.608</li>
+          <li>Championship Lead — Verstappen +23 pts</li>
+        </ul>
+      </div>
+
+      <h3>Leclerc Holds Third, Ferrari Strategy Questioned</h3>
+      <p>Charles Leclerc brought the Ferrari SF-25 home in third place but there were questions about Ferrari's strategy. The Monégasque driver was caught between an early and a late pit window, ultimately losing ground to both Norris and Verstappen in the crucial middle phase of the race. Team principal Fred Vasseur acknowledged the team "left time on the table" with the approach.</p>
+      <p>Carlos Sainz in the second Ferrari finished fifth, behind a sterling drive from George Russell, who extracted every last drop from a Mercedes that clearly lacked the raw pace of the leading trio.</p>
+
+      <h3>Championship Picture</h3>
+      <p>With three rounds complete, Verstappen leads on 77 points ahead of Leclerc (61) and Norris (54). In the constructors' standings, Red Bull (117) hold off Ferrari (106) and McLaren (82). The title fight is very much alive — and with Japan, Saudi Arabia, and Miami all to come in the next month, the championship could look very different by the summer break.</p>
+    `,
+    related: ['ferrari-floor', 'hamilton-ferrari', 'redbull-sidepod', 'fia-wing'],
+  },
+
+  'ferrari-floor': {
+    tag: 'Technical',
+    title: 'Ferrari Unveils Major Floor Update for Japanese GP — Can It Close the Gap to McLaren?',
+    meta: '24 March 2025 · By F1 Central Technical Team · 3 min read',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Carlos_Sainz_Chinese_GP_2024.jpg/960px-Carlos_Sainz_Chinese_GP_2024.jpg',
+    body: `
+      <p>Ferrari arrived at Suzuka with their most significant aerodynamic update of the 2025 season, introducing a comprehensively revised floor package aimed at recapturing ground lost to McLaren's increasingly dominant MCL39.</p>
+
+      <h3>What Has Changed?</h3>
+      <p>The Scuderia's technical team, led by Enrico Cardile, have redesigned the floor's leading edge, the underfloor tunnels, and the rear diffuser exit. The changes are estimated to add between 15 and 25 points of downforce — a significant step for a car that has been strong at slow and medium-speed circuits but less competitive through the ultra-fast corners that define Suzuka's character.</p>
+      <p>Ferrari's simulation data — run on their supercomputer in Maranello — suggests the update gives particular benefit through the Esses complex, where previously the SF-25 was losing as much as three tenths per lap to the McLaren and Red Bull.</p>
+
+      <div class="pull-quote">
+        <p>"We have worked very hard on this package. Suzuka is a very high-speed circuit and we believe these updates will show their value there."</p>
+        <cite>— Enrico Cardile, Ferrari Technical Director</cite>
+      </div>
+
+      <h3>The Context</h3>
+      <p>Ferrari began the 2025 season as genuine championship contenders, winning the opening round in Australia with Leclerc and finishing second in China. However, McLaren's pace in Bahrain exposed a weakness in the SF-25 at circuits with sustained high-speed corners — exactly the type of track Suzuka presents for 75% of its lap.</p>
+
+      <div class="fact-box">
+        <h4>Ferrari's 2025 Aerodynamic Journey</h4>
+        <ul>
+          <li>Australia: 1st (Leclerc) — Strong all-round package</li>
+          <li>China: Frontward aero upgrade introduced</li>
+          <li>Bahrain: Lost ground to McLaren — identified floor weakness</li>
+          <li>Japan: Major floor update — diffuser, tunnels, leading edge</li>
+          <li>Estimated gain: +15 to +25 downforce points</li>
+        </ul>
+      </div>
+
+      <h3>Rivals React</h3>
+      <p>McLaren have dismissed Ferrari's update as "expected" and are confident their own development trajectory keeps them ahead. Red Bull, meanwhile, are reportedly preparing a parallel floor update for the Miami GP that they hope will restore their advantage at power-unit sensitive circuits.</p>
+      <p>The technical battle between three teams this closely matched is unprecedented since the 2012 season — and it promises to make every weekend a genuine spectacle throughout 2025.</p>
+    `,
+    related: ['bahrain-report', 'redbull-sidepod', 'fia-wing', 'hamilton-ferrari'],
+  },
+
+  'hamilton-ferrari': {
+    tag: 'Driver News',
+    title: 'Hamilton at Ferrari: "This Feels Like the Right Place at the Right Time"',
+    meta: '23 March 2025 · By F1 Central Staff · 5 min read',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_%2854566928382%29_%28cropped%29.jpg/500px-Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_%2854566928382%29_%28cropped%29.jpg',
+    body: `
+      <p>Three races into his Ferrari career, Lewis Hamilton sat down with F1 Central to reflect on one of the most seismic transfers in the sport's history — his move from Mercedes to the Scuderia that shook the F1 world when it was announced in February 2024.</p>
+
+      <h3>Why Ferrari, Why Now?</h3>
+      <p>"I've thought about Ferrari my entire career," Hamilton admitted with a wide smile. "When you're a young kid watching Formula 1, Ferrari is the team. It's the red cars, it's the passion, it's the history. I wanted to know what it felt like to be part of that before I stopped racing."</p>
+      <p>The decision to leave Mercedes — the team with whom he won six of his seven world titles — was not taken lightly. Hamilton described months of conversations with Mercedes boss Toto Wolff, whom he called "one of the most important people in my life and career."</p>
+
+      <div class="pull-quote">
+        <p>"Toto cried. I cried. We both knew it was the right moment, but it was still one of the hardest conversations I've ever had."</p>
+        <cite>— Lewis Hamilton on leaving Mercedes</cite>
+      </div>
+
+      <h3>The Ferrari Culture</h3>
+      <p>Hamilton has spoken openly about the differences between the Mercedes and Ferrari working environment. Where Mercedes operates with a cool, analytical, data-first approach shaped by the engineering culture of Stuttgart, Ferrari combines Italian passion with relentless technical ambition.</p>
+      <p>"The Tifosi energy is something I wasn't prepared for," he said. "When I went to Fiorano for the first time in the Ferrari seat and drove out of the garage, there were hundreds of fans at the fence. Just standing there. Watching. Believing. I've never felt anything like it."</p>
+
+      <div class="fact-box">
+        <h4>Hamilton's 2025 Season So Far</h4>
+        <ul>
+          <li>Australia — P4 (strong debut, narrowly missed podium)</li>
+          <li>China — P6 (recovery drive from P8 on lap 1)</li>
+          <li>Bahrain — P5 (strong pace, tyre degradation cost positions)</li>
+          <li>Championship Position — 8th, 22 points</li>
+          <li>Fastest Laps — 2 in first 3 races</li>
+        </ul>
+      </div>
+
+      <h3>The Eighth Title Hunt</h3>
+      <p>Hamilton is unambiguous about his goal. "I came here to win. I didn't come here to finish fifth. I want an eighth world title in red." He acknowledges that 2025 is a development year — a chance to learn the car, the team, and the processes. But beneath the calm, the fire burns as hot as ever.</p>
+      <p>Leclerc, who was initially cautious about a legendary teammate arriving, has spoken warmly of Hamilton's work ethic and his contribution to the SF-25's development. "He brings a perspective we've never had before," said Leclerc. "His feedback after just two tests was immediately useful."</p>
+      <p>With a major car update incoming for Japan, Hamilton and Ferrari are building towards a championship push. The story is only just beginning.</p>
+    `,
+    related: ['bahrain-report', 'ferrari-floor', 'redbull-sidepod', 'fia-wing'],
+  },
+
+  'redbull-sidepod': {
+    tag: 'Technical',
+    title: 'Red Bull Respond to McLaren\'s Downforce Gains with Bold New Sidepod Design',
+    meta: '22 March 2025 · By F1 Central Technical Team · 3 min read',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Max_Verstappen_2024_Chinese_GP.jpg/960px-Max_Verstappen_2024_Chinese_GP.jpg',
+    body: `
+      <p>Red Bull Racing introduced a significant sidepod redesign at the Bahrain Grand Prix, a direct response to McLaren's impressive aerodynamic gains over the winter that have seen the MCL39 emerge as the car to beat on high-downforce circuits.</p>
+
+      <h3>The New Design Philosophy</h3>
+      <p>The revised RB21 sidepod concept moves towards a tighter undercut — reducing the surface area of the sidepod body to improve airflow towards the diffuser and Coke bottle region. Red Bull's aero team, led by the legendary Adrian Newey's successor Pierre Waché, believe the concept offers better overall downforce balance without sacrificing straight-line drag efficiency.</p>
+      <p>The change was described by Red Bull's technical team as "substantial" — suggesting this is not a mere refinement but a genuine rethinking of the car's fundamental aerodynamic concept. In parc fermé after qualifying in Bahrain, rivals' technical directors were photographed spending considerable time studying the new bodywork.</p>
+
+      <div class="pull-quote">
+        <p>"We have made a significant step with this update. We're not going to give details, but we believe it's in the right direction."</p>
+        <cite>— Pierre Waché, Red Bull Racing Technical Director</cite>
+      </div>
+
+      <div class="fact-box">
+        <h4>Technical Upgrade Tracker — 2025 So Far</h4>
+        <ul>
+          <li>McLaren: New floor package — Round 1 (Australia)</li>
+          <li>Ferrari: Frontward aero — Round 2 (China)</li>
+          <li>Red Bull: Sidepod redesign — Round 3 (Bahrain)</li>
+          <li>Ferrari: Major floor update — Round 4 (Japan)</li>
+          <li>Red Bull: Floor update expected — Round 6 (Miami)</li>
+        </ul>
+      </div>
+
+      <h3>Will It Be Enough?</h3>
+      <p>The honest answer is: not yet. Bahrain still showed a McLaren advantage of roughly two to three tenths per lap, which translated into a comfortable Norris victory. But Red Bull's development pace historically accelerates through the season — the RB series has invariably been quicker in the second half of recent campaigns.</p>
+      <p>Verstappen, for his part, is relaxed. "I've been here before. We know what we need to do. The team is working flat-out. Japan will be interesting with Ferrari's new floor — then we'll have a clearer picture of where everyone really stands."</p>
+    `,
+    related: ['bahrain-report', 'ferrari-floor', 'fia-wing', 'hamilton-ferrari'],
+  },
+
+  'fia-wing': {
+    tag: 'Regulation',
+    title: 'FIA Clarifies Flexi-Wing Rules Ahead of Suzuka — What It Means for Every Team',
+    meta: '21 March 2025 · By F1 Central Staff · 3 min read',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Suzuka_circuit_map--2005.svg/960px-Suzuka_circuit_map--2005.svg.png',
+    body: `
+      <p>The FIA has issued a technical directive ahead of the Japanese Grand Prix clarifying the deflection test parameters for front wings, following protests from multiple teams who believe certain competitors are operating flexible aerodynamic components that provide an unfair aerodynamic advantage at high speed.</p>
+
+      <h3>What Are Flexi-Wings?</h3>
+      <p>In Formula 1, all aerodynamic components must comply with strict rigidity tests. However, teams have historically found ways to design wings that pass the static FIA deflection test but flex measurably at racing speeds — providing more downforce at low speed (where the tests are conducted) while reducing drag at the high speeds where it costs most time.</p>
+      <p>The phenomenon is not new. McLaren, Ferrari, and Red Bull have all been accused of running flexi-wings at various points in recent history. The FIA's challenge is creating a test that catches real-world flex without being so strict it prevents normal material behaviour under load.</p>
+
+      <div class="pull-quote">
+        <p>"We will always ensure the Technical Regulations are applied consistently across all competitors. Any component that provides an advantage through non-compliance cannot be permitted."</p>
+        <cite>— Nikolas Tombazis, FIA Single-Seater Director</cite>
+      </div>
+
+      <h3>The New Tests</h3>
+      <p>The revised directive introduces two additional load cases at higher forces than the current tests — 500N and 1000N applied at the wing tips — alongside a new photogrammetry monitoring system that will capture wing movement during practice sessions at Suzuka using trackside cameras.</p>
+
+      <div class="fact-box">
+        <h4>FIA Technical Directive — Key Points</h4>
+        <ul>
+          <li>New load tests: 500N and 1,000N applied at wing tips</li>
+          <li>Photogrammetry cameras installed at Turn 7 (Dunlop) and Turn 13 (Spoon)</li>
+          <li>Maximum permitted deflection reduced from 5mm to 3mm</li>
+          <li>Teams given two race weekends to comply fully</li>
+          <li>Non-compliance = disqualification from results</li>
+        </ul>
+      </div>
+
+      <h3>Who Does It Affect?</h3>
+      <p>Without naming specific teams, sources within the paddock suggest the original complaints were directed at two front-running constructors whose wings were observed flexing noticeably on long-lens cameras at the Bahrain GP. All teams will have to demonstrate compliance, though those with stiffer designs will face no practical impact on their pace.</p>
+      <p>The rule change is unlikely to dramatically alter the competitive order but could close a performance gap of up to a tenth of a second per lap for teams that were exploiting the grey area most aggressively.</p>
+    `,
+    related: ['bahrain-report', 'ferrari-floor', 'redbull-sidepod', 'hamilton-ferrari'],
+  },
+};
+
+const ARTICLE_TITLES = {
+  'bahrain-report': 'Norris Clinches Bahrain Victory',
+  'ferrari-floor': 'Ferrari Floor Update — Japan',
+  'hamilton-ferrari': 'Hamilton: Life at Ferrari',
+  'redbull-sidepod': 'Red Bull New Sidepod Design',
+  'fia-wing': 'FIA Clarifies Flexi-Wing Rules',
+};
+
+const ARTICLE_TAGS = {
+  'bahrain-report': 'Race Report',
+  'ferrari-floor': 'Technical',
+  'hamilton-ferrari': 'Driver News',
+  'redbull-sidepod': 'Technical',
+  'fia-wing': 'Regulation',
+};
+
+function render() {
+  const id = new URLSearchParams(location.search).get('id') || 'bahrain-report';
+  const a = ARTICLES[id];
+  if (!a) { document.body.innerHTML = '<div style="padding:4rem;text-align:center;color:#888">Article not found. <a href="index.html" style="color:#e10600">Go back</a></div>'; return; }
+
+  document.title = a.title + ' — F1 Central';
+  document.getElementById('hero-bg').style.backgroundImage = `url('${a.heroImg}')`;
+  document.getElementById('hero-tag').textContent = a.tag;
+  document.getElementById('hero-title').textContent = a.title;
+  document.getElementById('hero-meta').textContent = a.meta;
+  document.getElementById('article-body').innerHTML = a.body;
+
+  document.getElementById('related-grid').innerHTML = a.related.map(rid =>
+    `<a class="related-card" href="news.html?id=${rid}">
+      <div class="rc-tag">${ARTICLE_TAGS[rid] || 'News'}</div>
+      <h4>${ARTICLE_TITLES[rid] || rid}</h4>
+    </a>`
+  ).join('');
+}
+
+render();
+
+const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

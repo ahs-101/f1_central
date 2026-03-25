@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Team — F1 Central</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--red:#e10600;--dark:#0f0f0f;--darker:#080808;--card:#1a1a1a;--border:#2a2a2a;--text:#e8e8e8;--muted:#888}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+    nav{position:sticky;top:0;z-index:100;background:rgba(8,8,8,0.96);backdrop-filter:blur(10px);border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:900;text-decoration:none;color:#fff}
+    .nav-logo span{color:var(--red)}
+    .nav-back{color:var(--muted);text-decoration:none;font-size:0.85rem;font-weight:600;display:flex;align-items:center;gap:6px;transition:color 0.2s}
+    .nav-back:hover{color:#fff}
+
+    /* HERO */
+    .hero{position:relative;height:70vh;min-height:420px;display:flex;align-items:flex-end;overflow:hidden;background:#000}
+    .hero-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.5}
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.95) 0%,rgba(0,0,0,0.2) 60%,transparent 100%)}
+    .hero-content{position:relative;z-index:2;padding:2.5rem 3rem;width:100%}
+    .hero-tag{font-size:0.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:0.5rem}
+    .hero h1{font-size:clamp(2.5rem,7vw,5rem);font-weight:900;line-height:1;letter-spacing:-2px;margin-bottom:0.5rem}
+    .hero-sub{font-size:1rem;color:var(--muted)}
+    .hero-color-bar{position:absolute;bottom:0;left:0;right:0;height:4px}
+
+    /* CONTENT */
+    .page{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+    .cols{display:grid;grid-template-columns:2fr 1fr;gap:2.5rem;margin-bottom:3rem}
+    @media(max-width:768px){.cols{grid-template-columns:1fr}}
+    h2{font-size:1.4rem;font-weight:900;text-transform:uppercase;letter-spacing:-0.3px;margin-bottom:1.2rem;display:flex;align-items:center;gap:10px}
+    h2::after{content:'';flex:1;height:1px;background:var(--border)}
+    p{color:#ccc;line-height:1.75;font-size:0.95rem;margin-bottom:1rem}
+
+    /* STAT BOXES */
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .stat-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.1rem}
+    .stat-box .num{font-size:1.8rem;font-weight:900;line-height:1;margin-bottom:2px}
+    .stat-box .lbl{font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+
+    /* DRIVER CARDS */
+    .driver-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:3rem}
+    @media(max-width:480px){.driver-grid{grid-template-columns:1fr}}
+    .driver-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;gap:0}
+    .driver-card-img{width:110px;height:140px;object-fit:cover;object-position:top;flex-shrink:0;background:#111}
+    .driver-card-body{padding:1rem;display:flex;flex-direction:column;justify-content:center}
+    .driver-num{font-size:2rem;font-weight:900;line-height:1;margin-bottom:4px}
+    .driver-name{font-size:1rem;font-weight:800;margin-bottom:3px}
+    .driver-nat{font-size:0.78rem;color:var(--muted)}
+    .driver-bio{font-size:0.78rem;color:#aaa;margin-top:6px;line-height:1.4}
+
+    /* HISTORY TABLE */
+    .champ-table{width:100%;border-collapse:collapse;font-size:0.88rem;margin-bottom:3rem}
+    .champ-table th{text-align:left;padding:0.6rem 1rem;font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border)}
+    .champ-table td{padding:0.65rem 1rem;border-bottom:1px solid rgba(255,255,255,0.04)}
+    .champ-table tr:hover td{background:rgba(255,255,255,0.02)}
+    .champ-table .gold{color:#ffd700;font-weight:800}
+    .champ-table .badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:0.72rem;font-weight:700}
+    .badge-wdc{background:rgba(255,215,0,0.15);color:#ffd700}
+    .badge-wcc{background:rgba(225,6,0,0.15);color:#ff6666}
+
+    /* MOMENTS */
+    .moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-bottom:3rem}
+    .moment-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.2rem}
+    .moment-year{font-size:0.7rem;font-weight:700;color:var(--red);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+    .moment-title{font-size:0.92rem;font-weight:800;margin-bottom:6px}
+    .moment-desc{font-size:0.8rem;color:#999;line-height:1.5}
+
+    /* BACK BTN */
+    .btn-back{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:0.6rem 1.4rem;border-radius:6px;font-size:0.85rem;font-weight:700;text-decoration:none;transition:all 0.2s;margin-bottom:3rem}
+    .btn-back:hover{border-color:#fff;color:#fff}
+    .btn-back:active{transform:scale(0.97)}
+
+    .fi{opacity:0;transform:translateY(18px);transition:opacity 0.5s,transform 0.5s}
+    .fi.on{opacity:1;transform:translateY(0)}
+
+    footer{background:var(--darker);border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:0.78rem;color:#444}
+    .driver-card { transition: transform 0.17s ease, border-color 0.17s ease; cursor: default; }
+    .moment-card { transition: transform 0.17s ease, border-color 0.17s ease; }
+    .champ-table tr { cursor: default; }
+    .back-wrap { margin-bottom: 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.8rem; }
+    .team-nav-bar { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .team-nav-btn { padding:0.4rem 0.9rem; border-radius:4px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; text-decoration:none; color:#666; border:1px solid #2a2a2a; transition:all 0.17s; }
+    .team-nav-btn:hover { color:#ddd; border-color:#444; background:rgba(255,255,255,0.04); }
+    .team-nav-btn.current { color:var(--red); border-color:rgba(225,6,0,0.35); background:rgba(225,6,0,0.08); }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <a class="navbar-logo" href="index.html">F1<em>Central</em></a>
+  <ul class="navbar-links">
+    <li><a href="index.html#standings">Standings</a></li>
+    <li><a href="index.html#teams">Teams</a></li>
+    <li><a href="index.html#calendar">Calendar</a></li>
+    <li><a href="index.html#news">News</a></li>
+  </ul>
+</nav>
+
+<div class="hero" id="hero">
+  <div class="hero-img" id="hero-img"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag" id="hero-tag">Formula 1 Team</div>
+    <h1 id="hero-title">Team Name</h1>
+    <div class="hero-sub" id="hero-sub">Base location</div>
+  </div>
+  <div class="hero-color-bar" id="hero-bar"></div>
+</div>
+
+<div class="page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="index.html">Home</a>
+    <span class="sep">›</span>
+    <a href="index.html#teams">Teams</a>
+    <span class="sep">›</span>
+    <span class="crumb-current" id="bc-team">Team</span>
+  </nav>
+  <a class="btn-back" href="index.html">← All Teams</a>
+
+  <div class="cols fade-in">
+    <div>
+      <h2>About The Team</h2>
+      <div id="team-about"></div>
+    </div>
+    <div>
+      <h2>Key Stats</h2>
+      <div class="stat-grid" id="stat-grid"></div>
+    </div>
+  </div>
+
+  <div class="fade-in">
+    <h2>2025 Drivers</h2>
+    <div class="driver-grid" id="driver-grid"></div>
+  </div>
+
+  <div class="fade-in">
+    <h2>Championship History</h2>
+    <table class="champ-table" id="champ-table">
+      <thead><tr><th>Year</th><th>Driver</th><th>WDC</th><th>WCC</th><th>Wins</th></tr></thead>
+      <tbody id="champ-body"></tbody>
+    </table>
+  </div>
+
+  <div class="fade-in">
+    <h2>Famous Moments</h2>
+    <div class="moments" id="moments"></div>
+  </div>
+</div>
+
+<footer>F1Central is a fan site · Not affiliated with Formula 1, FOM, or the FIA</footer>
+
+<script>
+const TEAMS = {
+  redbull: {
+    name: 'Red Bull Racing',
+    base: 'Milton Keynes, United Kingdom',
+    color: '#3671C6',
+    tag: 'Honda RBPT Power Unit',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Max_Verstappen_2024_Chinese_GP.jpg/960px-Max_Verstappen_2024_Chinese_GP.jpg',
+    stats: [
+      {num:'4', lbl:'Constructors Titles'},
+      {num:'7', lbl:'Drivers Titles'},
+      {num:'120+', lbl:'Race Victories'},
+      {num:'2005', lbl:'Founded'},
+    ],
+    about: [
+      "Red Bull Racing burst onto the Formula 1 scene in 2005 after energy drink giant Red Bull acquired the Jaguar Racing team. Based in Milton Keynes, the team quickly transformed from a midfield outfit into one of the most dominant forces in the sport's history.",
+      "Under the technical leadership of Adrian Newey — widely regarded as the greatest Formula 1 car designer of all time — the team won four consecutive Constructors' and Drivers' Championships from 2010 to 2013, with Sebastian Vettel as their talisman.",
+      "After a difficult mid-decade, Red Bull rebuilt around a young Dutch prodigy named Max Verstappen, who joined the team in 2016. The partnership blossomed into one of the most successful in F1 history, delivering a record-breaking 2023 season and four consecutive Verstappen world titles.",
+    ],
+    drivers: [
+      {num:'1', name:'Max Verstappen', nat:'🇳🇱 Dutch', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_%28medium_crop%29.jpg/500px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_%28medium_crop%29.jpg', bio:'Four-time World Champion. The most naturally gifted driver of his generation. Joined Red Bull at just 18 — the youngest race winner in F1 history.'},
+      {num:'11', name:'Sergio Pérez', nat:'🇲🇽 Mexican', img:'https://upload.wikimedia.org/wikipedia/commons/5/55/2021_US_GP_driver_parade_%28cropped2%29.jpg', bio:'\"Checo\" is a fan favourite known for his remarkable tyre management skills. Won the 2021 Azerbaijan and 2022 Monaco GPs.'},
+    ],
+    history: [
+      {year:'2023', driver:'Verstappen', wdc:'✅', wcc:'✅', wins:'21'},
+      {year:'2022', driver:'Verstappen', wdc:'✅', wcc:'✅', wins:'17'},
+      {year:'2021', driver:'Verstappen', wdc:'✅', wcc:'❌', wins:'10'},
+      {year:'2013', driver:'Vettel', wdc:'✅', wcc:'✅', wins:'13'},
+      {year:'2012', driver:'Vettel', wdc:'✅', wcc:'✅', wins:'7'},
+      {year:'2011', driver:'Vettel', wdc:'✅', wcc:'✅', wins:'11'},
+      {year:'2010', driver:'Vettel', wdc:'✅', wcc:'✅', wins:'9'},
+    ],
+    moments: [
+      {year:'2010', title:'First Championship Double', desc:'Sebastian Vettel clinched the title on the final lap of the final race in Abu Dhabi, becoming the youngest world champion in F1 history.'},
+      {year:'2013', title:'Nine Consecutive Wins', desc:'Vettel dominated the second half of the 2013 season, winning nine races in a row — a record that still stands today.'},
+      {year:'2021', title:'Abu Dhabi Thriller', desc:'Verstappen overtook Hamilton on the final lap in controversial circumstances to claim his maiden world title in one of F1\'s most dramatic finales.'},
+      {year:'2023', title:'Record-Breaking Season', desc:'Red Bull won 21 of 22 races — the most dominant season in F1 history. Verstappen won 19 races, also a single-season record.'},
+    ],
+  },
+
+  ferrari: {
+    name: 'Scuderia Ferrari',
+    base: 'Maranello, Italy',
+    color: '#E8002D',
+    tag: 'Ferrari Power Unit · Founded 1929',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Carlos_Sainz_Chinese_GP_2024.jpg/960px-Carlos_Sainz_Chinese_GP_2024.jpg',
+    stats: [
+      {num:'16', lbl:'Constructors Titles'},
+      {num:'15', lbl:'Drivers Titles'},
+      {num:'245+', lbl:'Race Victories'},
+      {num:'1950', lbl:'First GP Entry'},
+    ],
+    about: [
+      "Scuderia Ferrari is the oldest and most successful team in Formula 1 history. Founded by Enzo Ferrari in Maranello, Italy, the team has competed in every single World Championship since the inaugural 1950 season — a record of continuity unmatched by any other constructor.",
+      "The team has produced legendary champions including Alberto Ascari, Mike Hawthorn, Phil Hill, John Surtees, Niki Lauda, Jody Scheckter, Michael Schumacher, and Kimi Räikkönen. Their 2000–2004 era with Schumacher remains the most dominant run in the sport's history.",
+      "Ferrari is more than a racing team — it is a cultural institution. The 'Tifosi' (devoted Italian fans) make every Ferrari appearance a spectacle, filling grandstands with crimson flags and generating an atmosphere unlike any other in motorsport.",
+    ],
+    drivers: [
+      {num:'16', name:'Charles Leclerc', nat:'🇲🇨 Monégasque', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3978_by_Stepro_%28cropped2%29.jpg/500px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3978_by_Stepro_%28cropped2%29.jpg', bio:'Supremely talented qualifier with a magnetic personality. Won in Bahrain and Italy in 2022 and is regarded as Ferrari\'s chosen one for a future championship.'},
+      {num:'55', name:'Carlos Sainz', nat:'🇪🇸 Spanish', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/500px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg', bio:'Son of rallying legend Carlos Sainz Sr. Known as "Smooth Operator" for his calculated race craft. Won the 2023 Singapore GP from pole.'},
+    ],
+    history: [
+      {year:'2008', driver:'Räikkönen', wdc:'❌', wcc:'❌', wins:'1'},
+      {year:'2007', driver:'Räikkönen', wdc:'✅', wcc:'✅', wins:'6'},
+      {year:'2004', driver:'Schumacher', wdc:'✅', wcc:'✅', wins:'15'},
+      {year:'2003', driver:'Schumacher', wdc:'✅', wcc:'✅', wins:'8'},
+      {year:'2002', driver:'Schumacher', wdc:'✅', wcc:'✅', wins:'11'},
+      {year:'2001', driver:'Schumacher', wdc:'✅', wcc:'✅', wins:'9'},
+      {year:'2000', driver:'Schumacher', wdc:'✅', wcc:'✅', wins:'10'},
+    ],
+    moments: [
+      {year:'1976', title:'Lauda\'s Miracle', desc:'Niki Lauda survived a horrific fireball crash at the Nürburgring, was given last rites, yet returned to racing just six weeks later — one of sport\'s greatest comebacks.'},
+      {year:'2000', title:'Schumacher Ends the Wait', desc:'Michael Schumacher delivered Ferrari their first Drivers\' Championship in 21 years with a dominant victory in Japan, sparking scenes of extraordinary celebration.'},
+      {year:'2019', title:'Leclerc\'s Monza Magic', desc:'Charles Leclerc won back-to-back races at Spa and Monza, sending the Tifosi into raptures. The Monza victory was especially emotional, coming days after the death of Ferrari junior Anthoine Hubert.'},
+      {year:'2022', title:'Championship Contenders', desc:'Ferrari started the 2022 season with back-to-back wins, briefly leading both championships before mechanical failures and strategy errors cost them a potential title.'},
+    ],
+  },
+
+  mclaren: {
+    name: 'McLaren F1 Team',
+    base: 'Woking, United Kingdom',
+    color: '#FF8000',
+    tag: 'Mercedes Power Unit · Founded 1963',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3805_by_Stepro.jpg/960px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3805_by_Stepro.jpg',
+    stats: [
+      {num:'8', lbl:'Constructors Titles'},
+      {num:'12', lbl:'Drivers Titles'},
+      {num:'183+', lbl:'Race Victories'},
+      {num:'1963', lbl:'Founded'},
+    ],
+    about: [
+      "McLaren was founded by New Zealand racing driver Bruce McLaren in 1963. Tragically, Bruce died testing one of his own cars at Goodwood in 1970, but the team he built went on to become one of the most successful in the history of Formula 1.",
+      "The golden era came in the late 1980s and early 1990s. In 1988, the McLaren MP4/4 won 15 of 16 races — the highest win rate of any car in F1 history. Ayrton Senna and Alain Prost battled fiercely within the same garage, creating the most intense and celebrated rivalry the sport has ever known.",
+      "After a barren decade, McLaren are firmly back in contention. The papaya orange MCL38 of 2024 was the most improved car on the grid, with Lando Norris and Oscar Piastri emerging as genuine title contenders going into 2025.",
+    ],
+    drivers: [
+      {num:'4', name:'Lando Norris', nat:'🇬🇧 British', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_%28cropped2%29.jpg/500px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_%28cropped2%29.jpg', bio:'Fan favourite with lightning speed and infectious personality. Won his maiden GP at Miami 2024. The face of McLaren\'s resurgence.'},
+      {num:'81', name:'Oscar Piastri', nat:'🇦🇺 Australian', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/2026_Chinese_GP_-_Oscar_Piastri_%28cropped%29_%28cropped%29.jpg/500px-2026_Chinese_GP_-_Oscar_Piastri_%28cropped%29_%28cropped%29.jpg', bio:'Reigning F2 and F3 champion who has made an immediate impression in F1. Won his first race at the 2023 Hungarian GP. A future world champion in the making.'},
+    ],
+    history: [
+      {year:'2024', driver:'Norris', wdc:'❌', wcc:'✅', wins:'6'},
+      {year:'2008', driver:'Hamilton', wdc:'✅', wcc:'❌', wins:'5'},
+      {year:'1999', driver:'Häkkinen', wdc:'❌', wcc:'❌', wins:'5'},
+      {year:'1998', driver:'Häkkinen', wdc:'✅', wcc:'✅', wins:'9'},
+      {year:'1991', driver:'Senna', wdc:'✅', wcc:'❌', wins:'7'},
+      {year:'1989', driver:'Prost', wdc:'✅', wcc:'✅', wins:'10'},
+      {year:'1988', driver:'Senna', wdc:'✅', wcc:'✅', wins:'8'},
+    ],
+    moments: [
+      {year:'1988', title:'MP4/4 — The Untouchable Car', desc:'The McLaren MP4/4 won 15 of 16 races in 1988. It remains the most dominant single-season performance in F1 history, powered by Honda and driven by Senna and Prost.'},
+      {year:'1993', title:'Senna\'s Final Monaco Win', desc:'Ayrton Senna won his record sixth Monaco Grand Prix in 1993 in a McLaren-Ford. It was a vintage display of wet-weather mastery and sheer willpower.'},
+      {year:'2008', title:'Hamilton\'s Title by One Point', desc:'Lewis Hamilton needed just one more point in the final race to clinch the title. With three laps to go he was in 5th — not enough. Then Timo Glock\'s tyres gave out, Hamilton passed him on the final corner. Championship won by 1 point.'},
+      {year:'2024', title:'McLaren\'s Greatest Comeback', desc:'Starting the year as the second-best car, McLaren developed the MCL38 into the fastest car by mid-season. They won the Constructors\' Championship for the first time since 1998.'},
+    ],
+  },
+
+  mercedes: {
+    name: 'Mercedes-AMG Petronas',
+    base: 'Brackley, United Kingdom',
+    color: '#27F4D2',
+    tag: 'Mercedes Power Unit · Entered 2010',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/2024-08-24_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3434_by_Stepro.jpg/960px-2024-08-24_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3434_by_Stepro.jpg',
+    stats: [
+      {num:'8', lbl:'Constructors Titles'},
+      {num:'9', lbl:'Drivers Titles'},
+      {num:'125+', lbl:'Race Victories'},
+      {num:'2010', lbl:'Works Entry'},
+    ],
+    about: [
+      "Mercedes returned to Formula 1 as a works team in 2010 after acquiring Brawn GP — the team that had won the 2009 championship. Under team principal Toto Wolff and technical director James Allison, they built the most dominant era in F1 history.",
+      "From 2014 to 2021, Mercedes won eight consecutive Constructors' Championships — an unprecedented achievement in any top-level motorsport. Their turbocharged hybrid power unit was simply in a different league from the competition for much of that period.",
+      "Lewis Hamilton, who joined the team in 2013, rewrote the record books in silver. His seventh world title in 2020 equalled Michael Schumacher's record. After Hamilton's move to Ferrari for 2025, George Russell leads the team's title charge.",
+    ],
+    drivers: [
+      {num:'63', name:'George Russell', nat:'🇬🇧 British', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/KingsLeonSilverstne040724_%2828_of_112%29_%2853838006028%29_%28cropped%29.jpg/500px-KingsLeonSilverstne040724_%2828_of_112%29_%2853838006028%29_%28cropped%29.jpg', bio:'Former Williams star promoted to Mercedes in 2022. Won the 2022 Brazilian GP in dominant fashion. Named team leader for 2025 following Hamilton\'s departure.'},
+      {num:'44', name:'Lewis Hamilton', nat:'🇬🇧 British', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_%2854566928382%29_%28cropped%29.jpg/500px-Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_%2854566928382%29_%28cropped%29.jpg', bio:'Seven-time World Champion. The most decorated driver in F1 history with 104 wins, 103 poles and 7 titles. Moved to Ferrari for 2025 chasing a record eighth crown.'},
+    ],
+    history: [
+      {year:'2021', driver:'Hamilton', wdc:'❌', wcc:'✅', wins:'9'},
+      {year:'2020', driver:'Hamilton', wdc:'✅', wcc:'✅', wins:'13'},
+      {year:'2019', driver:'Hamilton', wdc:'✅', wcc:'✅', wins:'11'},
+      {year:'2018', driver:'Hamilton', wdc:'✅', wcc:'✅', wins:'11'},
+      {year:'2017', driver:'Hamilton', wdc:'✅', wcc:'✅', wins:'9'},
+      {year:'2016', driver:'Rosberg', wdc:'✅', wcc:'✅', wins:'9'},
+      {year:'2015', driver:'Hamilton', wdc:'✅', wcc:'✅', wins:'16'},
+    ],
+    moments: [
+      {year:'2014', title:'The Hybrid Revolution', desc:'Mercedes dominated the new turbo-hybrid era from the first race, winning 16 of 19 grands prix. Their engine advantage over rivals was estimated at 50-100 horsepower.'},
+      {year:'2016', title:'Rosberg\'s Championship and Retirement', desc:'Nico Rosberg beat Hamilton to the title by 5 points, then announced his retirement just five days after winning — one of the most shocking exits in sporting history.'},
+      {year:'2020', title:'Hamilton\'s Record-Equalling 7th', desc:'Despite being diagnosed with COVID-19, Hamilton returned to win the championship with the most wins, points, and poles in a single season at the time.'},
+      {year:'2022', title:'End of an Era', desc:'Red Bull ended Mercedes\' eight-year winning streak in 2022. It was the first year since 2013 that Mercedes didn\'t win the Constructors\' Championship.'},
+    ],
+  },
+
+  astonmartin: {
+    name: 'Aston Martin Aramco',
+    base: 'Silverstone, United Kingdom',
+    color: '#358C75',
+    tag: 'Mercedes Power Unit · Rebranded 2021',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/2024-08-24_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3318_by_Stepro.jpg/960px-2024-08-24_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3318_by_Stepro.jpg',
+    stats: [
+      {num:'0', lbl:'Constructors Titles'},
+      {num:'2', lbl:'Race Victories'},
+      {num:'2021', lbl:'Aston Martin Rebrand'},
+      {num:'#14', lbl:'Number on Grid'},
+    ],
+    about: [
+      "Aston Martin's F1 team has a rich history under various guises. The team started life as Jordan Grand Prix in 1991, before becoming Midland, Spyker, Force India, and Racing Point — each transformation marking a new chapter in an extraordinary story.",
+      "Under Lawrence Stroll's ownership, the team rebranded as Aston Martin in 2021, connecting the F1 programme to one of the world's most iconic luxury car brands. The British racing green livery has become one of the most distinctive on the grid.",
+      "The signing of two-time world champion Fernando Alonso in 2023 elevated the team significantly. Alonso delivered the performance of his career in the early races, scoring podium after podium and reminding the world that he remains among the very best drivers.",
+    ],
+    drivers: [
+      {num:'14', name:'Fernando Alonso', nat:'🇪🇸 Spanish', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Alonso-68_%2824710447098%29.jpg/500px-Alonso-68_%2824710447098%29.jpg', bio:'Two-time World Champion (2005, 2006) widely regarded as one of the greatest drivers of all time. At 43, still delivers qualifying laps and race pace that leave younger rivals shaking.'},
+      {num:'18', name:'Lance Stroll', nat:'🇨🇦 Canadian', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_%28cropped%29.jpg/500px-2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_%28cropped%29.jpg', bio:'Son of team owner Lawrence Stroll. Has shown genuine racecraft in mixed conditions — his qualifying lap in wet Baku 2017 was sensational.'},
+    ],
+    history: [
+      {year:'2023', driver:'Alonso', wdc:'❌', wcc:'❌', wins:'0'},
+      {year:'2020', driver:'Stroll', wdc:'❌', wcc:'❌', wins:'1'},
+      {year:'2009', driver:'Button (as Brawn)', wdc:'✅', wcc:'✅', wins:'8'},
+    ],
+    moments: [
+      {year:'2009', title:'Brawn GP\'s Miracle Season', desc:'Starting the season having almost gone bankrupt, Brawn GP (now Aston Martin\'s predecessor) dominated the year with Jenson Button winning the championship with a car built on a shoestring.'},
+      {year:'2022', title:'Stroll\'s Baku Win', desc:'Lance Stroll took an opportunistic victory in Azerbaijan when Sebastian Vettel\'s car failed. One of the few genuine wet-weather specialists on the grid, Stroll was sublime.'},
+      {year:'2023', title:'Alonso\'s Podium Streak', desc:'Fernando Alonso scored podiums in the first eight races of 2023, showcasing a level of consistency the 41-year-old had rarely shown. Pundits called it the performance of the decade.'},
+      {year:'2025', title:'Honda Power Unit Deal', desc:'Aston Martin secured a factory deal with Honda for 2026, making them a serious championship contender as the sport transitions to new technical regulations.'},
+    ],
+  },
+
+  alpine: {
+    name: 'BWT Alpine F1 Team',
+    base: 'Enstone, United Kingdom',
+    color: '#2293D1',
+    tag: 'Renault Power Unit · Formerly Renault F1',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/2024_Spanish_Grand_Prix_%2853811182883%29.jpg/960px-2024_Spanish_Grand_Prix_%2853811182883%29.jpg',
+    stats: [
+      {num:'2', lbl:'Constructors Titles'},
+      {num:'2', lbl:'Drivers Titles'},
+      {num:'35+', lbl:'Race Victories'},
+      {num:'1977', lbl:'Enstone Base Est.'},
+    ],
+    about: [
+      "The team based in Enstone has had many names over the years — Toleman, Benetton, Renault, Lotus, and now Alpine. Each era brought new drama, new champions and new stories for F1's history books.",
+      "As Benetton, they delivered Michael Schumacher his first two world championships in 1994 and 1995. As Renault, with Fernando Alonso at the wheel, they dominated 2005 and 2006 — winning back-to-back Drivers' and Constructors' Championships.",
+      "Under the Alpine brand since 2021, the team has struggled to recapture its former glory but retains elite engineering talent and the iconic blue-pink-white livery of title sponsor BWT.",
+    ],
+    drivers: [
+      {num:'10', name:'Pierre Gasly', nat:'🇫🇷 French', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/2022_French_Grand_Prix_%2852279065728%29_%28midcrop%29.png/500px-2022_French_Grand_Prix_%2852279065728%29_%28midcrop%29.png', bio:'Won the 2020 Italian GP in a stunning upset for AlphaTauri. A fierce competitor and vocal presence in the paddock. Moved to Alpine in 2023.'},
+      {num:'31', name:'Esteban Ocon', nat:'🇫🇷 French', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Esteban_Ocon_2024_Suzuka_%28cropped%29.jpg/500px-Esteban_Ocon_2024_Suzuka_%28cropped%29.jpg', bio:'Won the 2021 Hungarian GP in a chaotic race after keeping his cool while everyone around him crashed. Has a combative, never-give-up driving style.'},
+    ],
+    history: [
+      {year:'2006', driver:'Alonso (as Renault)', wdc:'✅', wcc:'✅', wins:'8'},
+      {year:'2005', driver:'Alonso (as Renault)', wdc:'✅', wcc:'✅', wins:'8'},
+      {year:'1995', driver:'Schumacher (as Benetton)', wdc:'✅', wcc:'✅', wins:'11'},
+      {year:'1994', driver:'Schumacher (as Benetton)', wdc:'✅', wcc:'❌', wins:'8'},
+    ],
+    moments: [
+      {year:'1994', title:'Schumacher\'s Controversial Title', desc:'Michael Schumacher\'s first championship came at Benetton amid controversy — allegations of traction control and a collision with Damon Hill in Adelaide that handed him the title.'},
+      {year:'2005', title:'Alonso at His Peak', desc:'A 24-year-old Fernando Alonso dismantled Michael Schumacher\'s era with a masterclass 2005 campaign. He became the youngest world champion in F1 history at the time.'},
+      {year:'2021', title:'Ocon\'s Hungarian Fairytale', desc:'Esteban Ocon led every lap to win the Hungarian GP after a first-lap chaos eliminated multiple frontrunners. Alpine\'s first win in over a decade.'},
+      {year:'2024', title:'Doohan\'s Debut', desc:'Jack Doohan was promoted to the race seat for 2025, bringing fresh Australian talent to the team as Alpine begins a new chapter in their history.'},
+    ],
+  },
+
+  williams: {
+    name: 'Williams Racing',
+    base: 'Grove, United Kingdom',
+    color: '#6692FF',
+    tag: 'Mercedes Power Unit · Founded 1977',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/FIA_F1_Austria_2024_Nr._23_Albon.jpg/960px-FIA_F1_Austria_2024_Nr._23_Albon.jpg',
+    stats: [
+      {num:'9', lbl:'Constructors Titles'},
+      {num:'7', lbl:'Drivers Titles'},
+      {num:'114+', lbl:'Race Victories'},
+      {num:'1977', lbl:'Founded'},
+    ],
+    about: [
+      "Williams Racing was founded by Sir Frank Williams in 1977 and rapidly became one of the most successful teams in Formula 1 history. Their blue, white and red livery — now replaced by a distinctive navy blue — was a constant at the front of the grid for two decades.",
+      "At their 1990s peak, Williams were practically unstoppable. They secured the Constructors' Championship six times in seven years between 1992 and 1997, with a driver roster that reads like a hall of fame: Nigel Mansell, Damon Hill, Alain Prost, Ayrton Senna, Michael Schumacher, and Jacques Villeneuve.",
+      "After a painful drop to the back of the grid in the 2010s, Williams have been rebuilding under new ownership (Dorilton Capital, acquired 2020). Alex Albon has been a key figure in their recovery, regularly out-qualifying the car's natural position.",
+    ],
+    drivers: [
+      {num:'23', name:'Alex Albon', nat:'🇹🇭 Thai', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Alex_Albon_%28cropped%29.jpg/500px-Alex_Albon_%28cropped%29.jpg', bio:'Former Red Bull driver who reinvented himself at Williams, consistently extracting the maximum from an underperforming car. Hugely popular in the paddock and with fans.'},
+      {num:'2', name:'Logan Sargeant', nat:'🇺🇸 American', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Logan_Sargeant_NYC_%28cropped%29.jpg/500px-Logan_Sargeant_NYC_%28cropped%29.jpg', bio:'The first American F1 driver since 2015. Joined Williams in 2023 after winning the F3 championship. Part of the Williams Driver Academy.'},
+    ],
+    history: [
+      {year:'1997', driver:'Villeneuve', wdc:'✅', wcc:'✅', wins:'8'},
+      {year:'1996', driver:'Hill', wdc:'✅', wcc:'✅', wins:'12'},
+      {year:'1994', driver:'Hill', wdc:'❌', wcc:'✅', wins:'7'},
+      {year:'1993', driver:'Prost', wdc:'✅', wcc:'✅', wins:'10'},
+      {year:'1992', driver:'Mansell', wdc:'✅', wcc:'✅', wins:'9'},
+      {year:'1987', driver:'Piquet', wdc:'✅', wcc:'✅', wins:'9'},
+      {year:'1986', driver:'Piquet', wdc:'❌', wcc:'✅', wins:'9'},
+    ],
+    moments: [
+      {year:'1992', title:'Nigel Mansell\'s Dominant Year', desc:'Mansell won the first five races of 1992 in the revolutionary FW14B and went on to win nine times, clinching the title with five rounds to spare.'},
+      {year:'1994', title:'Senna\'s Tragedy at Imola', desc:'Ayrton Senna, who had joined Williams for 1994, died after crashing at Tamburello during the San Marino GP. It remains one of the darkest days in F1\'s history.'},
+      {year:'2003', title:'Last Race Victory', desc:'Williams last won a Grand Prix at the 2004 Brazilian GP with Juan Pablo Montoya. They haven\'t stood on the top step since — a gap they continue to work to close.'},
+      {year:'2023', title:'First Points in Years', desc:'Albon dragged the FW45 to a points finish multiple times, showing Williams\' development trajectory heading into the new 2026 regulations.'},
+    ],
+  },
+
+  haas: {
+    name: 'MoneyGram Haas F1 Team',
+    base: 'Kannapolis, USA / Banbury, UK',
+    color: '#B6BABD',
+    tag: 'Ferrari Power Unit · Founded 2016',
+    heroImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/FIA_F1_Austria_2024_Nr._20_Magnussen.jpg/960px-FIA_F1_Austria_2024_Nr._20_Magnussen.jpg',
+    stats: [
+      {num:'0', lbl:'Constructors Titles'},
+      {num:'4', lbl:'Podiums'},
+      {num:'2016', lbl:'First Season'},
+      {num:'USA', lbl:'Country of Origin'},
+    ],
+    about: [
+      "Haas F1 Team made their Formula 1 debut in 2016, becoming the first American constructor to enter the World Championship since Eagle in 1969. Founded by NASCAR team owner Gene Haas, they scored points on debut — a remarkable achievement for any new constructor.",
+      "The team operates a unique model, closely partnering with Ferrari for technical components while maintaining its independent constructor status. Their base in Banbury, UK handles the F1 operation, while the US headquarters focuses on commercial activities.",
+      "Despite limited resources compared to the top teams, Haas has shown flashes of genuine competitiveness. Kevin Magnussen returned to the team in 2022 and immediately qualified on pole in Bahrain — a result that surprised the entire paddock.",
+    ],
+    drivers: [
+      {num:'27', name:'Nico Hülkenberg', nat:'🇩🇪 German', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Nico_Hulkenberg_2016_Malaysia.jpg/500px-Nico_Hulkenberg_2016_Malaysia.jpg', bio:'The most experienced driver never to have stood on an F1 podium. Brought to Haas in 2023 to lead their technical development. Known as "The Hulk."'},
+      {num:'20', name:'Kevin Magnussen', nat:'🇩🇰 Danish', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Kevin_Magnussen%2C_2019_Formula_One_Tests_Barcelona_%28cropped%29.jpg/500px-Kevin_Magnussen%2C_2019_Formula_One_Tests_Barcelona_%28cropped%29.jpg', bio:'Aggressive and fearless racer who returned to Haas in 2022 after a year out and immediately hit the ground running. Son of former F1 driver Jan Magnussen.'},
+    ],
+    history: [
+      {year:'2022', driver:'Magnussen', wdc:'❌', wcc:'❌', wins:'0'},
+      {year:'2019', driver:'Grosjean', wdc:'❌', wcc:'❌', wins:'0'},
+      {year:'2018', driver:'Grosjean', wdc:'❌', wcc:'❌', wins:'0'},
+      {year:'2016', driver:'Grosjean', wdc:'❌', wcc:'❌', wins:'0'},
+    ],
+    moments: [
+      {year:'2016', title:'Points on Debut', desc:'Romain Grosjean scored points for Haas on their very first F1 race, finishing 6th in Australia. The team scored 29 points in their debut season.'},
+      {year:'2018', title:'Double Points Finish at Bahrain', desc:'Haas had both cars running in 4th and 5th positions with 10 laps to go at Bahrain before both lost wheels due to wheel nut problems — one of F1\'s most heartbreaking mechanical failures.'},
+      {year:'2022', title:'Magnussen\'s Pole in Bahrain', desc:'Kevin Magnussen, in his first race back after a year away, qualified on pole position for the Bahrain GP in wet conditions — shocking the entire F1 world.'},
+      {year:'2023', title:'Hülkenberg\'s Leadership', desc:'Nico Hülkenberg became team leader and helped Haas score their first double points finishes, with both drivers regularly outperforming the car\'s expected pace.'},
+    ],
+  },
+};
+
+function render() {
+  const id = new URLSearchParams(location.search).get('id') || 'redbull';
+  const t = TEAMS[id];
+  if (!t) { document.body.innerHTML = '<div style="padding:4rem;text-align:center;color:#888">Team not found. <a href="index.html" style="color:#e10600">Go back</a></div>'; return; }
+
+  document.title = t.name + ' — F1 Central';
+  document.getElementById('hero-img').style.backgroundImage = `url('${t.heroImg}')`;
+  document.getElementById('hero-bar').style.background = t.color;
+  document.getElementById('hero-tag').textContent = t.tag;
+  document.getElementById('hero-title').textContent = t.name;
+  document.getElementById('hero-sub').textContent = '📍 ' + t.base;
+
+  document.getElementById('stat-grid').innerHTML = t.stats.map(s =>
+    `<div class="stat-box"><div class="num" style="color:${t.color}">${s.num}</div><div class="lbl">${s.lbl}</div></div>`
+  ).join('');
+
+  document.getElementById('team-about').innerHTML = t.about.map(p => `<p>${p}</p>`).join('');
+
+  document.getElementById('driver-grid').innerHTML = t.drivers.map(d =>
+    `<div class="driver-card">
+      <img class="driver-card-img" src="${d.img}" alt="${d.name}" loading="lazy"/>
+      <div class="driver-card-body">
+        <div class="driver-num" style="color:${t.color}">${d.num}</div>
+        <div class="driver-name">${d.name}</div>
+        <div class="driver-nat">${d.nat}</div>
+        <div class="driver-bio">${d.bio}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  document.getElementById('champ-body').innerHTML = t.history.map(h =>
+    `<tr>
+      <td><strong>${h.year}</strong></td>
+      <td>${h.driver}</td>
+      <td>${h.wdc === '✅' ? '<span class="badge badge-wdc">WDC ✅</span>' : '—'}</td>
+      <td>${h.wcc === '✅' ? '<span class="badge badge-wcc">WCC ✅</span>' : '—'}</td>
+      <td class="gold">${h.wins}</td>
+    </tr>`
+  ).join('');
+
+  document.getElementById('moments').innerHTML = t.moments.map(m =>
+    `<div class="moment-card">
+      <div class="moment-year">${m.year}</div>
+      <div class="moment-title">${m.title}</div>
+      <div class="moment-desc">${m.desc}</div>
+    </div>`
+  ).join('');
+}
+
+render();
+
+const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
